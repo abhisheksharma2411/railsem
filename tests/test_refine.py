@@ -109,3 +109,17 @@ def test_the_checker_terminates_on_every_pair():
     for name, m in {**RAILS, **documented_machines()}.items():
         r = check(ABSTRACT, m, renaming=DEFAULT_RENAMING.get(name))
         assert r.pairs_explored <= len(ABSTRACT.states) * len(m.states), name
+
+
+def test_every_machine_is_deterministic_on_labels():
+    """The property the single-pass product walk depends on."""
+    for name, m in {**RAILS, "abstract": ABSTRACT, **documented_machines()}.items():
+        assert m.deterministic_on_labels() == [], name
+
+
+def test_the_checker_refuses_a_non_deterministic_machine():
+    """The shortcut is unsound there, and saying so beats a wrong answer."""
+    nd = tiny("nd", [Transition("a", "op", "b", I(0, 0)),
+                     Transition("a", "op", "c", I(0, 5))])
+    with pytest.raises(ValueError, match="deterministic"):
+        check(ABSTRACT, nd)

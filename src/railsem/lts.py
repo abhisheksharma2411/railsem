@@ -105,9 +105,24 @@ class Machine:
                     stack.append(t.target)
         return frozenset(seen)
 
+    def deterministic_on_labels(self) -> list[str]:
+        """At most one transition per (state, operation).
+
+        The refinement check walks the product once rather than iterating to a
+        fixed point, and that shortcut is sound only if each pair has at most
+        one successor per label. None of the machines here is non-deterministic,
+        and asserting it is cheaper than discovering later that the shortcut was
+        unjustified for one of them.
+        """
+        seen: dict[tuple[str, str], int] = {}
+        for t in self.transitions:
+            seen[(t.source, t.op)] = seen.get((t.source, t.op), 0) + 1
+        return [f"{s} has {n} transitions labelled {op}"
+                for (s, op), n in sorted(seen.items()) if n > 1]
+
     def validate(self) -> list[str]:
         """Structural sanity, checked rather than assumed."""
-        problems = []
+        problems = list(self.deterministic_on_labels())
         for t in self.transitions:
             if t.source not in self.states:
                 problems.append(f"{t.op}: unknown source {t.source}")

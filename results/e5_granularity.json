@@ -1,0 +1,581 @@
+{
+  "config": {
+    "days": [
+      1,
+      2,
+      3
+    ],
+    "machines": 12
+  },
+  "headline": {
+    "any_machine_changed_verdict": [
+      "adyen_multiple_partial_captures",
+      "card",
+      "incremental_auth"
+    ],
+    "base_machines_refining": 2,
+    "base_timing_violations": 8,
+    "satisfied_checks_with_zero_slack": 86,
+    "satisfied_slack_distribution_days": {
+      "0": 86,
+      "1": 1
+    },
+    "share_surviving_1_day": 0.875,
+    "share_surviving_3_days": 0.625,
+    "smallest_violation_margin_days": 1,
+    "timing_checks_satisfied": 87,
+    "violations_surviving_n_day_error": {
+      "1": 7,
+      "2": 7,
+      "3": 5
+    }
+  },
+  "provenance": {
+    "git": "449b30be4cb026dab226efe19404bcc4b5453514-dirty",
+    "p4": {
+      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "source": "../holdspec/src (sibling checkout)",
+      "version": "unknown"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "utc": "2026-09-15T23:32:13Z"
+  },
+  "satisfied_margins": [
+    {
+      "interface": "[0,0]d",
+      "machine": "ach",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "ach",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "ach",
+      "op": "capture",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "ach",
+      "op": "refund",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,120]d",
+      "machine": "ach",
+      "op": "dispute",
+      "rail": "[0,60]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_card_default",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_card_default",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "adyen_card_default",
+      "op": "capture",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_card_default",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,2]d",
+      "machine": "adyen_card_default",
+      "op": "settle",
+      "rail": "[1,2]d",
+      "slack_days": 0,
+      "state": "captured"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "adyen_card_default",
+      "op": "refund",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,120]d",
+      "machine": "adyen_card_default",
+      "op": "dispute",
+      "rail": "[0,120]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "capture",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "capture_partial",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,2]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "settle",
+      "rail": "[1,2]d",
+      "slack_days": 0,
+      "state": "captured"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "captured"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "refund",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,120]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "dispute",
+      "rail": "[0,120]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "bnpl",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "bnpl",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "bnpl",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "bnpl",
+      "op": "refund",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "card",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "card",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "card",
+      "op": "capture",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "card",
+      "op": "capture_partial",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "card",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[7,7]d",
+      "machine": "card",
+      "op": "expire",
+      "rail": "[7,7]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "card",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "captured"
+    },
+    {
+      "interface": "[0,2]d",
+      "machine": "card",
+      "op": "settle",
+      "rail": "[1,2]d",
+      "slack_days": 0,
+      "state": "captured"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "card",
+      "op": "refund",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,120]d",
+      "machine": "card",
+      "op": "dispute",
+      "rail": "[0,120]d",
+      "slack_days": 0,
+      "state": "settled"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "incremental_auth",
+      "op": "authorize",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "incremental_auth",
+      "op": "fail",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "created"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "incremental_auth",
+      "op": "capture",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,1]d",
+      "machine": "incremental_auth",
+      "op": "capture_partial",
+      "rail": "[0,1]d",
+      "slack_days": 0,
+      "state": "authorized"
+    },
+    {
+      "interface": "[0,0]d",
+      "machine": "incremental_auth",
+      "op": "void",
+      "rail": "[0,0]d",
+      "slack_days": 0,
+      "state": "authorized"
+    }
+  ],
+  "sweep": [
+    {
+      "days": 1,
+      "delta_vs_base": 77,
+      "how": "widen",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 85,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 2,
+      "delta_vs_base": 82,
+      "how": "widen",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 90,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 3,
+      "delta_vs_base": 84,
+      "how": "widen",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 92,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 1,
+      "delta_vs_base": -1,
+      "how": "narrow",
+      "machines_refining": 2,
+      "refining": [
+        "card",
+        "incremental_auth"
+      ],
+      "timing_violations": 7,
+      "verdict_changed_for": []
+    },
+    {
+      "days": 2,
+      "delta_vs_base": -1,
+      "how": "narrow",
+      "machines_refining": 2,
+      "refining": [
+        "card",
+        "incremental_auth"
+      ],
+      "timing_violations": 7,
+      "verdict_changed_for": []
+    },
+    {
+      "days": 3,
+      "delta_vs_base": -1,
+      "how": "narrow",
+      "machines_refining": 2,
+      "refining": [
+        "card",
+        "incremental_auth"
+      ],
+      "timing_violations": 7,
+      "verdict_changed_for": []
+    },
+    {
+      "days": 1,
+      "delta_vs_base": 4,
+      "how": "earlier",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 12,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 2,
+      "delta_vs_base": 4,
+      "how": "earlier",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 12,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 3,
+      "delta_vs_base": 2,
+      "how": "earlier",
+      "machines_refining": 1,
+      "refining": [
+        "adyen_multiple_partial_captures"
+      ],
+      "timing_violations": 10,
+      "verdict_changed_for": [
+        "adyen_multiple_partial_captures",
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 1,
+      "delta_vs_base": 77,
+      "how": "later",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 85,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 2,
+      "delta_vs_base": 82,
+      "how": "later",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 90,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    },
+    {
+      "days": 3,
+      "delta_vs_base": 84,
+      "how": "later",
+      "machines_refining": 0,
+      "refining": [],
+      "timing_violations": 92,
+      "verdict_changed_for": [
+        "card",
+        "incremental_auth"
+      ]
+    }
+  ],
+  "violation_margins": [
+    {
+      "excess_days": 60,
+      "interface": "[0,120]d",
+      "machine": "bnpl",
+      "op": "dispute",
+      "rail": "[0,180]d",
+      "state": "settled"
+    },
+    {
+      "excess_days": 29,
+      "interface": "[0,1]d",
+      "machine": "bnpl",
+      "op": "capture",
+      "rail": "[0,30]d",
+      "state": "authorized"
+    },
+    {
+      "excess_days": 29,
+      "interface": "[0,1]d",
+      "machine": "bnpl",
+      "op": "capture_partial",
+      "rail": "[0,30]d",
+      "state": "authorized"
+    },
+    {
+      "excess_days": 23,
+      "interface": "[7,7]d",
+      "machine": "bnpl",
+      "op": "expire",
+      "rail": "[30,30]d",
+      "state": "authorized"
+    },
+    {
+      "excess_days": 5,
+      "interface": "[0,2]d",
+      "machine": "bnpl",
+      "op": "settle",
+      "rail": "[5,7]d",
+      "state": "captured"
+    },
+    {
+      "excess_days": 3,
+      "interface": "[7,7]d",
+      "machine": "adyen_card_default",
+      "op": "expire",
+      "rail": "[10,10]d",
+      "state": "authorized"
+    },
+    {
+      "excess_days": 3,
+      "interface": "[7,7]d",
+      "machine": "adyen_multiple_partial_captures",
+      "op": "expire",
+      "rail": "[10,10]d",
+      "state": "authorized"
+    },
+    {
+      "excess_days": 1,
+      "interface": "[0,2]d",
+      "machine": "ach",
+      "op": "settle",
+      "rail": "[2,3]d",
+      "state": "captured"
+    }
+  ]
+}

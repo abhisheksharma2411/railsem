@@ -115,6 +115,17 @@ def check(
     because the client will see an event its code does not handle.
     """
     renaming = renaming or {}
+    # The single-pass product walk below is sound only for machines that are
+    # deterministic on labels; a non-deterministic one would need the fixed
+    # point. Checked rather than assumed, because the shortcut is invisible in
+    # the output when it is unjustified.
+    for machine in (abstract, concrete):
+        bad = machine.deterministic_on_labels()
+        if bad:
+            raise ValueError(
+                f"{machine.name} is not deterministic on labels ({bad}); the "
+                f"single-pass check does not apply. Use a fixed-point search."
+            )
     result = Result(rail=concrete.name)
     start = (abstract.initial, concrete.initial)
     seen = {start}

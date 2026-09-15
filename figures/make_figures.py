@@ -141,12 +141,45 @@ def fig_disagreement() -> None:
     print("  fig4_disagreement.pdf")
 
 
+def fig_margins() -> None:
+    """How far each timing violation sits outside the interface's window.
+
+    The point of the figure is the vertical rules: a bar to the right of the
+    three-day rule is a violation that a three-day misreading of the profile
+    would not remove.
+    """
+    d = load("e5_granularity.json")
+    if not d:
+        return
+    rows = sorted(d["violation_margins"], key=lambda v: v["excess_days"])
+    labels = [f"{r['machine']}\n{r['op']}  {r['rail']} vs {r['interface']}"
+              for r in rows]
+    margins = [r["excess_days"] for r in rows]
+
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    colours = [WARM if m <= 1 else INK for m in margins]
+    ax.barh(range(len(rows)), margins, color=colours, height=0.62)
+    for d_ in (1, 2, 3):
+        ax.axvline(d_, color=SAND, lw=0.8, ls=":", zorder=0)
+    ax.text(3, len(rows) - 0.4, " 3-day error", color=SAND, fontsize=6.5,
+            va="center")
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(labels, fontsize=5.6)
+    ax.set_xscale("symlog")
+    ax.set_xlabel("days outside the promised window", fontsize=8)
+    ax.set_title("Margin of each timing violation", fontsize=9)
+    fig.savefig(HERE / "fig5_margins.pdf")
+    plt.close(fig)
+    print("  fig5_margins.pdf")
+
+
 def main() -> None:
     print("regenerating figures from results/")
     fig_refinement()
     fig_shrinking()
     fig_timing()
     fig_disagreement()
+    fig_margins()
 
 
 if __name__ == "__main__":

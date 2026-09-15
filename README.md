@@ -57,7 +57,7 @@ different counterparties collapsed into one code path.
 ## Reproducing
 
 ```bash
-make reproduce     # fetch HoldSpec, E1-E4, figures, paper, tests, claim check
+make reproduce     # fetch HoldSpec, E1-E5, figures, paper, tests, claim check
 make verify        # check every number in the paper against results/
 ```
 

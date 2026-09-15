@@ -19,14 +19,18 @@ vendor/holdspec:
 
 setup: .venv vendor/holdspec ## venv, and fetch HoldSpec for the documented profiles
 
-experiments: setup ## run E1-E4
+experiments: setup ## run E1-E5
 	$(PY) experiments/e1_refinement.py
 	$(PY) experiments/e2_synthesis.py
 	$(PY) experiments/e3_timing.py
 	$(PY) experiments/e4_renaming.py
+	$(PY) experiments/e5_granularity.py
 
 figures: ## regenerate every figure from results/
 	$(PY) figures/make_figures.py
+
+arxiv: paper ## rebuild the arXiv submission package
+	$(PY) scripts/make_arxiv.py
 
 paper: figures ## build the PDF
 	cd paper && latexmk -pdf -interaction=nonstopmode railsem.tex

@@ -20,6 +20,7 @@ def load(name: str) -> dict | None:
 def build_claims() -> list[tuple[str, object, object]]:
     e1, e2 = load("e1_refinement.json"), load("e2_synthesis.json")
     e3, e4 = load("e3_timing.json"), load("e4_renaming.json")
+    e5 = load("e5_granularity.json")
     c: list[tuple[str, object, object]] = []
 
     if e1:
@@ -85,6 +86,35 @@ def build_claims() -> list[tuple[str, object, object]]:
         c.append(("sepa unused window days", 64, by["sepa"]["unused_window_days"]))
         c.append(("ach return window", "[0,60]d", by["ach"]["native_window"]))
         c.append(("sepa reversal window", "[0,56]d", by["sepa"]["native_window"]))
+    if e5:
+        h = e5["headline"]
+        c.append(("timing violations surveyed", 8, h["base_timing_violations"]))
+        c.append(("violations with margin above one day", 7,
+                  h["violations_surviving_n_day_error"]["1"]))
+        c.append(("violations with margin above three days", 5,
+                  h["violations_surviving_n_day_error"]["3"]))
+        c.append(("smallest margin, days", 1, h["smallest_violation_margin_days"]))
+        c.append(("satisfied timing checks", 87, h["timing_checks_satisfied"]))
+        c.append(("satisfied checks with zero slack", 86,
+                  h["satisfied_checks_with_zero_slack"]))
+        by = {(r["how"], r["days"]): r for r in e5["sweep"]}
+        c.append(("new timing violations from widening one day", 77,
+                  by[("widen", 1)]["delta_vs_base"]))
+        c.append(("machines refining after widening one day", 0,
+                  by[("widen", 1)]["machines_refining"]))
+        c.append(("violations removed by narrowing three days", 1,
+                  -by[("narrow", 3)]["delta_vs_base"]))
+        c.append(("verdicts changed by narrowing three days", [],
+                  by[("narrow", 3)]["verdict_changed_for"]))
+        adyen = [v for v in e5["violation_margins"]
+                 if v["machine"] == "adyen_multiple_partial_captures"]
+        c.append(("adyen multiple-partial-captures margin, days", 3,
+                  adyen[0]["excess_days"] if adyen else None))
+        ach = [v for v in e5["violation_margins"]
+               if v["machine"] == "ach" and v["op"] == "settle"]
+        c.append(("ach settle margin, days", 1,
+                  ach[0]["excess_days"] if ach else None))
+
     return c
 
 

@@ -1,0 +1,79 @@
+\begin{table}[t]
+\caption{Every transition of the interface and the six rail archetypes.
+Windows are closed intervals of whole days; $\circ$ marks a spontaneous
+transition. Generated from the machines the checker runs.}
+\label{tab:corpus}
+\centering
+\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+from & operation & to & window \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{abstract (the interface)}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,1]d \\
+\texttt{authorized} & \texttt{capture\_partial} & \texttt{captured} & [0,1]d \\
+\texttt{authorized} & \texttt{expire} & \texttt{expired} & [7,7]d $\circ$\\
+\texttt{authorized} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [0,2]d $\circ$\\
+\texttt{captured} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{dispute} & \texttt{disputed} & [0,120]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{card}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,1]d \\
+\texttt{authorized} & \texttt{capture\_partial} & \texttt{captured} & [0,1]d \\
+\texttt{authorized} & \texttt{expire} & \texttt{expired} & [7,7]d $\circ$\\
+\texttt{authorized} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [1,2]d $\circ$\\
+\texttt{captured} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{dispute} & \texttt{disputed} & [0,120]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{ach}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [2,3]d $\circ$\\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\texttt{settled} & \texttt{return} & \texttt{returned} & [0,60]d $\circ$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{sepa}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [1,1]d $\circ$\\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\texttt{settled} & \texttt{reversal} & \texttt{reversed} & [0,56]d $\circ$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{instant}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [0,0]d $\circ$\\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{wallet}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,0]d \\
+\texttt{authorized} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [0,0]d $\circ$\\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{dispute} & \texttt{disputed} & [0,90]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{bnpl}}\\
+\texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,30]d \\
+\texttt{authorized} & \texttt{capture\_partial} & \texttt{captured} & [0,30]d \\
+\texttt{authorized} & \texttt{expire} & \texttt{expired} & [30,30]d $\circ$\\
+\texttt{authorized} & \texttt{void} & \texttt{voided} & [0,0]d \\
+\texttt{captured} & \texttt{settle} & \texttt{settled} & [5,7]d $\circ$\\
+\texttt{created} & \texttt{authorize} & \texttt{authorized} & [0,0]d \\
+\texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
+\texttt{settled} & \texttt{dispute} & \texttt{disputed} & [0,180]d $\circ$\\
+\texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
+\bottomrule
+\end{tabular}
+\end{table}

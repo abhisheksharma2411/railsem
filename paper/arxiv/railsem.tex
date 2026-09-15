@@ -7,6 +7,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{balance}
+\usepackage{amsthm}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
 \usepackage{amssymb}
 
 \begin{document}
@@ -31,7 +34,11 @@ from documented provider profiles, each capability carrying the documentation
 URL it was read from --- two refine a card-shaped interface. One of the ten
 failures is invisible to any structural checker: a documented Adyen
 configuration is clean on shape and wrong on the clock, because its
-authorisation is valid for ten days and the interface promises seven.
+authorisation is valid for ten days and the interface promises seven. Because
+the windows are whole days and the documentation they come from is not, we
+measure how much each verdict rests on the transcription: seven of the eight
+timing violations survive a day of error in either direction and five survive
+three, the ten-versus-seven case among them.
 Cutting the interface down until every rail refines it leaves
 \texttt{authorize} and \texttt{capture} and nothing else: partial capture is
 lost to rails with no partial anything, void to rails that settle on
@@ -144,7 +151,72 @@ distinction does real work below.
 
 Timing is whole days. Real settlement has cut-offs, weekends and holidays; a
 day-granular interval is an over-approximation at the fast end and an
-under-approximation at the slow one, which we state rather than hide.
+under-approximation at the slow one. Section~\ref{sec:granularity} measures
+what that costs rather than leaving it as a caveat.
+\label{sec:model-timing}
+
+\subsection{The relation}
+
+Write $A = (S_A, s_A^0, \to_A)$ for the interface and $C = (S_C, s_C^0, \to_C)$
+for a rail, each a finite set of states, an initial state, and a transition
+relation whose elements carry an operation label and a closed interval
+$[l, h]$ of days. Write $s \xrightarrow{o,[l,h]} t$ for a transition, and
+$\rho$ for the adapter's renaming of the rail's vocabulary into the
+interface's. Let $\mathrm{cl}(s)$ be the client-initiated operations available
+in $s$ and $\mathrm{sp}(s)$ the spontaneous ones.
+
+\begin{definition}[Adapter refinement]
+\label{def:refine}
+$C$ refines $A$ under $\rho$ if there is a relation
+$R \subseteq S_A \times S_C$ with $(s_A^0, s_C^0) \in R$ such that for every
+$(a, c) \in R$:
+\begin{align}
+\forall\, c \xrightarrow{o,[l,h]} c' \text{ with } o \in \mathrm{sp}(c):\;
+  &\exists\, a \xrightarrow{\rho(o),[l',h']} a' \nonumber\\
+  &\text{with } l' \le l,\, h \le h',\, (a',c') \in R
+  \tag{S} \label{eq:safety}\\
+\forall\, o \in \mathrm{cl}(a):\;
+  &\exists\, c \xrightarrow{\rho^{-1}(o),\cdot} c'
+  \tag{A} \label{eq:avail}\\
+\forall\, c \xrightarrow{o,[l,h]} c' \text{ with } \rho(o) \in \mathrm{cl}(a):\;
+  &\exists\, a \xrightarrow{\rho(o),[l',h']} a' \nonumber\\
+  &\text{with } l' \le l,\, h \le h'
+  \tag{T} \label{eq:timing}
+\end{align}
+\end{definition}
+
+\eqref{eq:safety} is safety, \eqref{eq:avail} availability and
+\eqref{eq:timing} timing, and the three failure kinds the checker reports are
+the three ways a pair $(a,c)$ can fail to extend $R$.
+
+Two things about \eqref{eq:safety} are worth pointing at. It quantifies only
+over spontaneous transitions, which is the correction described below. And the
+interval condition is containment rather than equality: the interface may
+promise a window wider than the rail needs, and an adapter that over-promises
+on timing is sound if imprecise.
+
+\begin{proposition}[Decidability and cost]
+\label{prop:decide}
+Whether $C$ refines $A$ under $\rho$ is decidable in time
+$O(|S_A|\cdot|S_C|\cdot d)$, where $d$ bounds the out-degree of either machine.
+\end{proposition}
+
+\begin{proof}
+The largest $R$ satisfying Definition~\ref{def:refine} is the greatest fixed
+point of a monotone operator on the finite lattice $2^{S_A \times S_C}$, so it
+exists and is computable. The implementation does not compute it by iteration:
+because both machines are deterministic on labels --- at most one transition
+per (state, operation) pair --- each reachable pair has at most one successor
+per label, and a single breadth-first traversal of the product suffices, with
+each pair visited once and each of its transitions checked against the three
+conditions. The product has at most $|S_A|\cdot|S_C|$ pairs and each is
+examined in $O(d)$.
+\end{proof}
+
+Determinism on labels is a property of these machines rather than of payment
+rails in general, and a rail offering two transitions for one operation would
+need the fixed-point iteration. None of the twelve does, and the checker
+asserts it rather than assuming it.
 
 \subsection{Three ways to fail}
 
@@ -162,6 +234,38 @@ verify, which it had not.
 perform in the corresponding state. Not abstraction but a promise nobody keeps.
 
 \textbf{Timing.} The shapes line up and the clocks do not.
+
+\subsection{A counterexample, in full}
+
+The checker reports traces because an engineer told their adapter is unsound
+will want the sequence. The shortest one in the corpus, against the instant
+rail:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+interface state & rail state \\
+\midrule
+\texttt{created} & \texttt{created} \\
+\multicolumn{2}{@{}l@{}}{\quad $\xrightarrow{\texttt{authorize},[0,0]}$} \\
+\texttt{authorized} & \texttt{authorized} \\
+\multicolumn{2}{@{}l@{}}{\quad $\xrightarrow{\texttt{capture},[0,0]}$} \\
+\texttt{captured} & \texttt{captured} \\
+\multicolumn{2}{@{}l@{}}{\quad $\xrightarrow{\texttt{settle},[0,0]}$} \\
+\texttt{settled} & \texttt{settled} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\quad interface offers \texttt{refund}; rail has no
+\texttt{refund} from \texttt{settled}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three operations and the promise is already broken. Nothing about the trace is
+exotic: it is the ordinary path a payment takes, and the interface's fourth
+offer does not exist on the rail. An integration engineer meets this on the
+first refund request, in production, having written code against a method that
+returns an error the interface does not document.
 
 \subsection{What an honest interface can promise}
 \label{sec:synth}
@@ -294,6 +398,61 @@ property of our profiles. What is not is the existence of a documented
 configuration that is clean on shape and wrong on the clock, which is the case
 the paper is about.
 
+\subsection{A day of doubt}
+\label{sec:granularity}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig5_margins.pdf}
+\caption{Every timing violation, by the number of days the rail's window falls
+outside the interface's. Bars past the three-day rule are violations a
+three-day misreading of the profile would not remove.}
+\label{fig:margins}
+\end{figure}
+
+Section~\ref{sec:model-timing} concedes that whole-day intervals approximate
+real settlement calendars. That is the least useful form of a limitation: it
+says the numbers might be wrong without saying by how much. The corpus admits a
+measurement instead. Move every bounded rail interval by one, two and three
+days and re-run everything.
+
+Four perturbations, because they model different mistakes. \emph{Widening}
+takes $[l,h]$ to $[l-\delta, h+\delta]$: the rail may be faster and slower than
+written. \emph{Narrowing} is the reverse. Neither moves a point interval --- a
+ten-day expiry squeezed by three days is still ten days --- so the sweep also
+\emph{shifts} whole windows earlier and later, which is what reading ten where
+the profile said seven actually does. Unbounded windows are left alone: a right
+that does not expire does not expire three days sooner.
+
+Define the \emph{margin} of a timing violation as the number of days the rail's
+window falls outside the interface's. A violation of margin $n$ survives every
+transcription error smaller than $n$ and is removed by shifting the window
+$n$ days earlier, which the implementation states as a test rather than as a
+claim.
+
+Seven of the eight timing violations have a margin above one day and five have
+a margin above three (Figure~\ref{fig:margins}). The paper's central case is in
+the robust group: the Adyen ten-day authorisation against a seven-day promise
+has a margin of three, and only a three-day shift removes it, at which point
+that configuration refines. The one fragile violation is the ACH archetype
+settling in $[2,3]$ days against a promise of $[0,2]$ --- one day out, and
+exactly the kind of finding a day-granular model should be suspected of.
+
+The sweep is sharply asymmetric. Narrowing every rail by three days removes one
+timing violation of eight and changes no machine's verdict. Widening by a
+single day creates 77 new ones and leaves nothing refining at all. The reason
+is visible in the margins of the checks that \emph{pass}: 86 of 87 have zero
+slack, meeting the interface's window exactly rather than comfortably.
+
+That last number is a fact about the corpus's construction and not a discovery,
+and it would be dishonest to present it as one. The interface is the card
+machine with a single window relaxed --- that is the paper's thesis, stated in
+the title --- so a check the card rail satisfies it satisfies to the day. What
+the asymmetry does establish is the direction of the risk. An interface written
+from one rail tolerates a second rail being faster than documented and tolerates
+nothing at all about it being slower, and settlement documentation is
+overwhelmingly written as a typical case rather than a bound.
+
 \subsection{What survives}
 \label{sec:results-synth}
 
@@ -400,6 +559,11 @@ at all.
 
 Timing is whole days, and real settlement calendars are not. Cut-offs,
 weekends and holidays are not modelled.
+Section~\ref{sec:granularity} bounds what that costs for the timing results
+--- seven of eight violations survive a day of transcription error, five
+survive three --- but bounding it is not removing it, and a rail whose real
+behaviour straddles a weekend is mismodelled in a way no uniform perturbation
+represents.
 
 The six archetypes are ours. They are written from published descriptions of
 how those rail classes behave, and they are not documented in the sense the
@@ -415,7 +579,7 @@ settlement, refund or dispute windows, which are taken from the card archetype
 and marked as assumed. Any result that turns on those numbers is resting on our
 values rather than documented ones, and the timing violation in
 \texttt{adyen\_multiple\_partial\_captures} is not: it turns on the documented
-ten-day validity.
+ten-day validity, with three days of margin.
 
 Refinement here is over a single payment in isolation. Concurrency between
 operations on one payment, and the idempotency of retries, are the subject
@@ -436,6 +600,25 @@ ignores time. The constructive half is more useful than the negative one: for a 
 set of rails the largest honest interface is computable, and it names which
 rail costs which promise. Over six rail archetypes it offers authorise and
 capture, and that is what a platform actually has in common.
+
+\clearpage
+\appendix
+\section{The seven machines we wrote}
+\label{app:corpus}
+
+Six archetypes and the interface, in full, in
+Table~\ref{tab:corpus}. The other six machines in the corpus are derived from
+documented provider profiles and each of their capabilities carries the URL it
+was read from, so they are checkable at the source; these seven are ours, and
+the only way to disagree with a particular interval is to see it. The table is
+generated from the machines the checker runs, not transcribed.
+
+A $\circ$ marks a spontaneous transition --- one the rail performs without
+being asked. Those are the transitions the safety condition~\eqref{eq:safety}
+quantifies over, and the distinction is the correction described in
+Section~\ref{sec:model-timing}.
+
+\input{corpus_table}
 
 \section*{Artifact availability}
 
