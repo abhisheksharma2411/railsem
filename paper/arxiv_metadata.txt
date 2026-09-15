@@ -1,0 +1,26 @@
+TITLE
+The Interface Is a Card Interface: Refinement-Checked Semantics for Payment-Rail Adapters
+
+AUTHORS
+Abhishek Sharma
+
+PRIMARY CLASS
+cs.DC
+
+CROSS-LIST
+cs.SE, cs.LO
+
+COMMENTS
+5 pages, 4 figures, 4 tables. Artifact (timed transition model, refinement
+checker, interface synthesis, rail profiles, all raw results) archived at
+DOI 10.5281/zenodo.PLACEHOLDER; `make reproduce` rebuilds every figure and
+table from the raw results.
+
+REPORT NUMBER / JOURNAL REFERENCE / MSC CLASS
+(leave blank)
+
+EXTERNAL DOI
+(add the Zenodo DOI once minted)
+
+ACM CLASS
+D.2.4; C.2.4; F.3.1
