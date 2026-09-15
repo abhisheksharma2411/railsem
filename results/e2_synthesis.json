@@ -1,0 +1,372 @@
+{
+  "config": {
+    "orders_tried": 24,
+    "rails": [
+      "ach",
+      "bnpl",
+      "card",
+      "instant",
+      "sepa",
+      "wallet"
+    ]
+  },
+  "headline": {
+    "all_verified": true,
+    "interface_operations": [
+      "authorize",
+      "capture",
+      "capture_partial",
+      "refund",
+      "void"
+    ],
+    "surviving_over_archetypes": [
+      "authorize",
+      "capture"
+    ],
+    "surviving_over_documented": [
+      "authorize",
+      "capture",
+      "refund",
+      "void"
+    ],
+    "surviving_over_everything": [
+      "authorize",
+      "capture"
+    ]
+  },
+  "onboarding": {
+    "blame": {
+      "capture_partial": {
+        "ach": 24
+      },
+      "refund": {
+        "instant": 24
+      },
+      "void": {
+        "ach": 24
+      }
+    },
+    "example_curve": {
+      "curve": [
+        {
+          "after": "ach",
+          "operations": [
+            "authorize",
+            "capture",
+            "refund"
+          ]
+        },
+        {
+          "after": "bnpl",
+          "operations": [
+            "authorize",
+            "capture",
+            "refund"
+          ]
+        },
+        {
+          "after": "card",
+          "operations": [
+            "authorize",
+            "capture",
+            "refund"
+          ]
+        },
+        {
+          "after": "instant",
+          "operations": [
+            "authorize",
+            "capture"
+          ]
+        },
+        {
+          "after": "sepa",
+          "operations": [
+            "authorize",
+            "capture"
+          ]
+        },
+        {
+          "after": "wallet",
+          "operations": [
+            "authorize",
+            "capture"
+          ]
+        }
+      ],
+      "order": [
+        "ach",
+        "bnpl",
+        "card",
+        "instant",
+        "sepa",
+        "wallet"
+      ]
+    },
+    "sole_cause": {
+      "capture_partial": "ach",
+      "refund": "instant",
+      "void": "ach"
+    }
+  },
+  "over_archetypes": {
+    "client_ops_offered": [
+      "authorize",
+      "capture"
+    ],
+    "dropped": [
+      {
+        "from": "authorized",
+        "op": "capture_partial",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant",
+          "wallet"
+        ],
+        "to": "captured"
+      },
+      {
+        "from": "authorized",
+        "op": "void",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant"
+        ],
+        "to": "voided"
+      },
+      {
+        "from": "captured",
+        "op": "void",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant",
+          "wallet",
+          "bnpl"
+        ],
+        "to": "voided"
+      },
+      {
+        "from": "settled",
+        "op": "refund",
+        "rails_lacking": [
+          "instant"
+        ],
+        "to": "refunded"
+      }
+    ],
+    "failures": {},
+    "interface": {
+      "client_ops": 2,
+      "name": "synthesised",
+      "states": 7,
+      "terminal": [
+        "disputed",
+        "expired",
+        "failed"
+      ],
+      "transitions": 6
+    },
+    "n_dropped": 4,
+    "n_widened": 4,
+    "verified": true,
+    "widened": [
+      {
+        "from": "authorized",
+        "now": "[0,30]d",
+        "op": "capture",
+        "was": "[0,1]d"
+      },
+      {
+        "from": "authorized",
+        "now": "[7,30]d",
+        "op": "expire",
+        "was": "[7,7]d"
+      },
+      {
+        "from": "captured",
+        "now": "[0,7]d",
+        "op": "settle",
+        "was": "[0,2]d"
+      },
+      {
+        "from": "settled",
+        "now": "[0,180]d",
+        "op": "dispute",
+        "was": "[0,120]d"
+      }
+    ]
+  },
+  "over_documented": {
+    "client_ops_offered": [
+      "authorize",
+      "capture",
+      "refund",
+      "void"
+    ],
+    "dropped": [
+      {
+        "from": "authorized",
+        "op": "capture_partial",
+        "rails_lacking": [
+          "stripe_card_default",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "captured"
+      },
+      {
+        "from": "captured",
+        "op": "void",
+        "rails_lacking": [
+          "stripe_card_default",
+          "stripe_multicapture",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "voided"
+      }
+    ],
+    "failures": {},
+    "interface": {
+      "client_ops": 4,
+      "name": "synthesised",
+      "states": 9,
+      "terminal": [
+        "disputed",
+        "expired",
+        "failed",
+        "refunded",
+        "voided"
+      ],
+      "transitions": 8
+    },
+    "n_dropped": 2,
+    "n_widened": 2,
+    "verified": true,
+    "widened": [
+      {
+        "from": "authorized",
+        "now": "[7,10]d",
+        "op": "expire",
+        "was": "[7,7]d"
+      },
+      {
+        "from": "captured",
+        "now": "[1,2]d",
+        "op": "settle",
+        "was": "[0,2]d"
+      }
+    ]
+  },
+  "over_everything": {
+    "client_ops_offered": [
+      "authorize",
+      "capture"
+    ],
+    "dropped": [
+      {
+        "from": "authorized",
+        "op": "capture_partial",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant",
+          "wallet",
+          "stripe_card_default",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "captured"
+      },
+      {
+        "from": "authorized",
+        "op": "void",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant"
+        ],
+        "to": "voided"
+      },
+      {
+        "from": "captured",
+        "op": "void",
+        "rails_lacking": [
+          "ach",
+          "sepa",
+          "instant",
+          "wallet",
+          "bnpl",
+          "stripe_card_default",
+          "stripe_multicapture",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "voided"
+      },
+      {
+        "from": "settled",
+        "op": "refund",
+        "rails_lacking": [
+          "instant"
+        ],
+        "to": "refunded"
+      }
+    ],
+    "failures": {},
+    "interface": {
+      "client_ops": 2,
+      "name": "synthesised",
+      "states": 7,
+      "terminal": [
+        "disputed",
+        "expired",
+        "failed"
+      ],
+      "transitions": 6
+    },
+    "n_dropped": 4,
+    "n_widened": 4,
+    "verified": true,
+    "widened": [
+      {
+        "from": "authorized",
+        "now": "[0,30]d",
+        "op": "capture",
+        "was": "[0,1]d"
+      },
+      {
+        "from": "authorized",
+        "now": "[7,30]d",
+        "op": "expire",
+        "was": "[7,7]d"
+      },
+      {
+        "from": "captured",
+        "now": "[0,7]d",
+        "op": "settle",
+        "was": "[0,2]d"
+      },
+      {
+        "from": "settled",
+        "now": "[0,180]d",
+        "op": "dispute",
+        "was": "[0,120]d"
+      }
+    ]
+  },
+  "provenance": {
+    "git": "unversioned",
+    "p4": {
+      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "source": "../holdspec/src (sibling checkout)",
+      "version": "unknown"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "utc": "2026-09-15T05:27:41Z"
+  }
+}

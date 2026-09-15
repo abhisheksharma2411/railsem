@@ -1,0 +1,148 @@
+{
+  "config": {
+    "machines": 12
+  },
+  "headline": {
+    "clean_structurally_but_wrong_on_the_clock": [
+      "adyen_multiple_partial_captures"
+    ],
+    "machines": 12,
+    "n_hidden": 1,
+    "share_of_violations_that_are_timing": 0.2857142857142857,
+    "structurally_clean": 3,
+    "timing_violations_total": 8
+  },
+  "provenance": {
+    "git": "unversioned",
+    "p4": {
+      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "source": "../holdspec/src (sibling checkout)",
+      "version": "unknown"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "utc": "2026-09-15T05:28:19Z"
+  },
+  "rows": [
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "ach",
+      "structural_clean": false,
+      "structural_violations": 3,
+      "timed_violations": 4,
+      "timing_details": [
+        "the interface promises settle within [0,2]d and the rail takes [2,3]d"
+      ],
+      "timing_only": 1
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "adyen_card_default",
+      "structural_clean": false,
+      "structural_violations": 2,
+      "timed_violations": 3,
+      "timing_details": [
+        "the interface promises expire within [7,7]d and the rail takes [10,10]d"
+      ],
+      "timing_only": 1
+    },
+    {
+      "certified_by_structural_but_wrong": true,
+      "machine": "adyen_multiple_partial_captures",
+      "structural_clean": true,
+      "structural_violations": 0,
+      "timed_violations": 1,
+      "timing_details": [
+        "the interface promises expire within [7,7]d and the rail takes [10,10]d"
+      ],
+      "timing_only": 1
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "bnpl",
+      "structural_clean": false,
+      "structural_violations": 1,
+      "timed_violations": 6,
+      "timing_details": [
+        "the interface promises capture within [0,1]d and the rail takes [0,30]d",
+        "the interface promises capture_partial within [0,1]d and the rail takes [0,30]d",
+        "the interface promises expire within [7,7]d and the rail takes [30,30]d",
+        "the interface promises settle within [0,2]d and the rail takes [5,7]d",
+        "the interface promises dispute within [0,120]d and the rail takes [0,180]d"
+      ],
+      "timing_only": 5
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "card",
+      "structural_clean": true,
+      "structural_violations": 0,
+      "timed_violations": 0,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "incremental_auth",
+      "structural_clean": true,
+      "structural_violations": 0,
+      "timed_violations": 0,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "instant",
+      "structural_clean": false,
+      "structural_violations": 4,
+      "timed_violations": 4,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "sepa",
+      "structural_clean": false,
+      "structural_violations": 3,
+      "timed_violations": 3,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "stripe_card_default",
+      "structural_clean": false,
+      "structural_violations": 2,
+      "timed_violations": 2,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "stripe_multicapture",
+      "structural_clean": false,
+      "structural_violations": 1,
+      "timed_violations": 1,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "stripe_overcapture",
+      "structural_clean": false,
+      "structural_violations": 2,
+      "timed_violations": 2,
+      "timing_details": [],
+      "timing_only": 0
+    },
+    {
+      "certified_by_structural_but_wrong": false,
+      "machine": "wallet",
+      "structural_clean": false,
+      "structural_violations": 2,
+      "timed_violations": 2,
+      "timing_details": [],
+      "timing_only": 0
+    }
+  ]
+}

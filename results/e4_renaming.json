@@ -1,0 +1,63 @@
+{
+  "config": {
+    "renamings": {
+      "ach": {
+        "return": "dispute"
+      },
+      "bnpl": {},
+      "card": {},
+      "instant": {},
+      "sepa": {
+        "reversal": "dispute"
+      },
+      "wallet": {}
+    }
+  },
+  "headline": {
+    "all_fit_inside_the_advertised_window": true,
+    "note": "a rename that fires nothing is the dangerous case: the check is satisfied and the semantics still differ",
+    "renames_that_fire_nothing": [
+      "sepa"
+    ],
+    "renamings_examined": 2,
+    "safety_violations_after": 0,
+    "safety_violations_before": 2
+  },
+  "provenance": {
+    "git": "unversioned",
+    "p4": {
+      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "source": "../holdspec/src (sibling checkout)",
+      "version": "unknown"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "utc": "2026-09-15T05:28:19Z"
+  },
+  "rows": [
+    {
+      "fits_inside": true,
+      "interface_window": "[0,120]d",
+      "native_event": "return",
+      "native_window": "[0,60]d",
+      "presented_as": "dispute",
+      "rail": "ach",
+      "safety_violations_raw": 1,
+      "safety_violations_renamed": 0,
+      "timing_violations_renamed": 1,
+      "unused_window_days": 60
+    },
+    {
+      "fits_inside": true,
+      "interface_window": "[0,120]d",
+      "native_event": "reversal",
+      "native_window": "[0,56]d",
+      "presented_as": "dispute",
+      "rail": "sepa",
+      "safety_violations_raw": 1,
+      "safety_violations_renamed": 0,
+      "timing_violations_renamed": 0,
+      "unused_window_days": 64
+    }
+  ]
+}

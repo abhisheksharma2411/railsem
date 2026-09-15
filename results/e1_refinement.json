@@ -1,0 +1,855 @@
+{
+  "config": {
+    "archetypes": [
+      "ach",
+      "bnpl",
+      "card",
+      "instant",
+      "sepa",
+      "wallet"
+    ],
+    "documented": [
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "incremental_auth",
+      "stripe_card_default",
+      "stripe_multicapture",
+      "stripe_overcapture"
+    ],
+    "interface": {
+      "client_ops": 5,
+      "name": "abstract",
+      "states": 9,
+      "terminal": [
+        "disputed",
+        "expired",
+        "failed",
+        "refunded",
+        "voided"
+      ],
+      "transitions": 10
+    }
+  },
+  "documented_disagreements": {
+    "max_captures": [
+      {
+        "profiles": [
+          "adyen_multiple_partial_captures"
+        ],
+        "value": "-1"
+      },
+      {
+        "profiles": [
+          "adyen_card_default",
+          "stripe_card_default",
+          "stripe_overcapture"
+        ],
+        "value": "1"
+      },
+      {
+        "profiles": [
+          "incremental_auth"
+        ],
+        "value": "2"
+      },
+      {
+        "profiles": [
+          "stripe_multicapture"
+        ],
+        "value": "51"
+      }
+    ],
+    "validity_days": [
+      {
+        "profiles": [
+          "adyen_card_default",
+          "adyen_multiple_partial_captures"
+        ],
+        "value": "10.0"
+      },
+      {
+        "profiles": [
+          "incremental_auth",
+          "stripe_card_default",
+          "stripe_multicapture",
+          "stripe_overcapture"
+        ],
+        "value": "7.0"
+      }
+    ],
+    "void_after_partial": [
+      {
+        "profiles": [
+          "adyen_card_default",
+          "stripe_card_default",
+          "stripe_multicapture",
+          "stripe_overcapture"
+        ],
+        "value": "False"
+      },
+      {
+        "profiles": [
+          "adyen_multiple_partial_captures",
+          "incremental_auth"
+        ],
+        "value": "True"
+      }
+    ]
+  },
+  "documented_provenance": {
+    "adyen_card_default": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": 1,
+        "over_capture_pct": 0.0,
+        "validity_days": 10.0,
+        "void_after_partial": false
+      },
+      "profile": "adyen_card_default",
+      "provider": "Adyen",
+      "rail": "adyen_card_default",
+      "sources": {
+        "capture_bound": "https://docs.adyen.com/online-payments/capture/",
+        "remainder": "https://docs.adyen.com/online-payments/capture/",
+        "validity": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+      },
+      "stats": {
+        "client_ops": 4,
+        "name": "adyen_card_default",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 8
+      }
+    },
+    "adyen_multiple_partial_captures": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": -1,
+        "over_capture_pct": 0.0,
+        "validity_days": 10.0,
+        "void_after_partial": true
+      },
+      "profile": "adyen_multiple_partial_captures",
+      "provider": "Adyen",
+      "rail": "adyen_multiple_partial_captures",
+      "sources": {
+        "capture_bound": "https://docs.adyen.com/online-payments/capture/",
+        "enablement": "https://docs.adyen.com/online-payments/capture/",
+        "remainder": "https://docs.adyen.com/online-payments/capture/"
+      },
+      "stats": {
+        "client_ops": 5,
+        "name": "adyen_multiple_partial_captures",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 10
+      }
+    },
+    "incremental_auth": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": 2,
+        "over_capture_pct": 0.0,
+        "validity_days": 7.0,
+        "void_after_partial": true
+      },
+      "profile": "incremental_auth",
+      "provider": "synthetic",
+      "rail": "incremental_auth",
+      "sources": {},
+      "stats": {
+        "client_ops": 5,
+        "name": "incremental_auth",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 10
+      }
+    },
+    "stripe_card_default": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": 1,
+        "over_capture_pct": 0.0,
+        "validity_days": 7.0,
+        "void_after_partial": false
+      },
+      "profile": "stripe_card_default",
+      "provider": "Stripe",
+      "rail": "stripe_card_default",
+      "sources": {
+        "expiry": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "max_captures": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "remainder": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "validity": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+      },
+      "stats": {
+        "client_ops": 4,
+        "name": "stripe_card_default",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 8
+      }
+    },
+    "stripe_multicapture": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": 51,
+        "over_capture_pct": 0.0,
+        "validity_days": 7.0,
+        "void_after_partial": false
+      },
+      "profile": "stripe_multicapture",
+      "provider": "Stripe",
+      "rail": "stripe_multicapture",
+      "sources": {
+        "capture_bound": "https://docs.stripe.com/payments/multicapture",
+        "close": "https://docs.stripe.com/payments/multicapture",
+        "max_captures": "https://docs.stripe.com/payments/multicapture",
+        "remainder": "https://docs.stripe.com/payments/multicapture"
+      },
+      "stats": {
+        "client_ops": 5,
+        "name": "stripe_multicapture",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 9
+      }
+    },
+    "stripe_overcapture": {
+      "assumed": [
+        "settlement window",
+        "refund window",
+        "dispute window"
+      ],
+      "documented": {
+        "max_captures": 1,
+        "over_capture_pct": 15.0,
+        "validity_days": 7.0,
+        "void_after_partial": false
+      },
+      "profile": "stripe_overcapture",
+      "provider": "Stripe",
+      "rail": "stripe_overcapture",
+      "sources": {
+        "eligibility": "https://docs.stripe.com/payments/overcapture",
+        "over_capture": "https://docs.stripe.com/payments/overcapture",
+        "over_capture_limit": "https://docs.stripe.com/payments/overcapture"
+      },
+      "stats": {
+        "client_ops": 4,
+        "name": "stripe_overcapture",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 8
+      }
+    }
+  },
+  "headline": {
+    "any_timing_failure": [
+      "ach",
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "bnpl"
+    ],
+    "archetypes": 6,
+    "archetypes_refining": 1,
+    "documented": 6,
+    "documented_refining": 1,
+    "failing_on_timing_alone": [
+      "adyen_multiple_partial_captures"
+    ],
+    "machines": 12,
+    "n_refining": 2,
+    "refining": [
+      "card",
+      "incremental_auth"
+    ],
+    "totals": {
+      "availability": 20,
+      "safety": 0,
+      "timing": 8
+    }
+  },
+  "per_machine": {
+    "ach": {
+      "by_kind": {
+        "availability": 3,
+        "safety": 0,
+        "timing": 1
+      },
+      "group": "archetype",
+      "n_violations": 4,
+      "pairs_explored": 7,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers void in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "[0,2]d",
+          "concrete_state": "captured",
+          "concrete_window": "[2,3]d",
+          "detail": "the interface promises settle within [0,2]d and the rail takes [2,3]d",
+          "kind": "timing",
+          "op": "settle",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured",
+            "settle -> settled"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "adyen_card_default": {
+      "by_kind": {
+        "availability": 2,
+        "safety": 0,
+        "timing": 1
+      },
+      "group": "documented",
+      "n_violations": 3,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "[7,7]d",
+          "concrete_state": "authorized",
+          "concrete_window": "[10,10]d",
+          "detail": "the interface promises expire within [7,7]d and the rail takes [10,10]d",
+          "kind": "timing",
+          "op": "expire",
+          "trace": [
+            "authorize -> authorized",
+            "expire -> expired"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "adyen_multiple_partial_captures": {
+      "by_kind": {
+        "availability": 0,
+        "safety": 0,
+        "timing": 1
+      },
+      "group": "documented",
+      "n_violations": 1,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "[7,7]d",
+          "concrete_state": "authorized",
+          "concrete_window": "[10,10]d",
+          "detail": "the interface promises expire within [7,7]d and the rail takes [10,10]d",
+          "kind": "timing",
+          "op": "expire",
+          "trace": [
+            "authorize -> authorized",
+            "expire -> expired"
+          ]
+        }
+      ]
+    },
+    "bnpl": {
+      "by_kind": {
+        "availability": 1,
+        "safety": 0,
+        "timing": 5
+      },
+      "group": "archetype",
+      "n_violations": 6,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "[0,1]d",
+          "concrete_state": "authorized",
+          "concrete_window": "[0,30]d",
+          "detail": "the interface promises capture within [0,1]d and the rail takes [0,30]d",
+          "kind": "timing",
+          "op": "capture",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "[0,1]d",
+          "concrete_state": "authorized",
+          "concrete_window": "[0,30]d",
+          "detail": "the interface promises capture_partial within [0,1]d and the rail takes [0,30]d",
+          "kind": "timing",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized",
+            "capture_partial -> captured"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "[7,7]d",
+          "concrete_state": "authorized",
+          "concrete_window": "[30,30]d",
+          "detail": "the interface promises expire within [7,7]d and the rail takes [30,30]d",
+          "kind": "timing",
+          "op": "expire",
+          "trace": [
+            "authorize -> authorized",
+            "expire -> expired"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "[0,2]d",
+          "concrete_state": "captured",
+          "concrete_window": "[5,7]d",
+          "detail": "the interface promises settle within [0,2]d and the rail takes [5,7]d",
+          "kind": "timing",
+          "op": "settle",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured",
+            "settle -> settled"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        },
+        {
+          "abstract_state": "settled",
+          "abstract_window": "[0,120]d",
+          "concrete_state": "settled",
+          "concrete_window": "[0,180]d",
+          "detail": "the interface promises dispute within [0,120]d and the rail takes [0,180]d",
+          "kind": "timing",
+          "op": "dispute",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured",
+            "settle -> settled",
+            "dispute -> disputed"
+          ]
+        }
+      ]
+    },
+    "card": {
+      "by_kind": {
+        "availability": 0,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "archetype",
+      "n_violations": 0,
+      "pairs_explored": 9,
+      "refines": true,
+      "violations": []
+    },
+    "incremental_auth": {
+      "by_kind": {
+        "availability": 0,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "documented",
+      "n_violations": 0,
+      "pairs_explored": 9,
+      "refines": true,
+      "violations": []
+    },
+    "instant": {
+      "by_kind": {
+        "availability": 4,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "archetype",
+      "n_violations": 4,
+      "pairs_explored": 5,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers void in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        },
+        {
+          "abstract_state": "settled",
+          "abstract_window": "",
+          "concrete_state": "settled",
+          "concrete_window": "",
+          "detail": "the interface offers refund in settled and the rail cannot do it in settled",
+          "kind": "availability",
+          "op": "refund",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured",
+            "settle -> settled"
+          ]
+        }
+      ]
+    },
+    "sepa": {
+      "by_kind": {
+        "availability": 3,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "archetype",
+      "n_violations": 3,
+      "pairs_explored": 7,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers void in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "stripe_card_default": {
+      "by_kind": {
+        "availability": 2,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "documented",
+      "n_violations": 2,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "stripe_multicapture": {
+      "by_kind": {
+        "availability": 1,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "documented",
+      "n_violations": 1,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "stripe_overcapture": {
+      "by_kind": {
+        "availability": 2,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "documented",
+      "n_violations": 2,
+      "pairs_explored": 9,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    },
+    "wallet": {
+      "by_kind": {
+        "availability": 2,
+        "safety": 0,
+        "timing": 0
+      },
+      "group": "archetype",
+      "n_violations": 2,
+      "pairs_explored": 8,
+      "refines": false,
+      "violations": [
+        {
+          "abstract_state": "authorized",
+          "abstract_window": "",
+          "concrete_state": "authorized",
+          "concrete_window": "",
+          "detail": "the interface offers capture_partial in authorized and the rail cannot do it in authorized",
+          "kind": "availability",
+          "op": "capture_partial",
+          "trace": [
+            "authorize -> authorized"
+          ]
+        },
+        {
+          "abstract_state": "captured",
+          "abstract_window": "",
+          "concrete_state": "captured",
+          "concrete_window": "",
+          "detail": "the interface offers void in captured and the rail cannot do it in captured",
+          "kind": "availability",
+          "op": "void",
+          "trace": [
+            "authorize -> authorized",
+            "capture -> captured"
+          ]
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "git": "unversioned",
+    "p4": {
+      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "source": "../holdspec/src (sibling checkout)",
+      "version": "unknown"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "utc": "2026-09-15T05:27:41Z"
+  }
+}

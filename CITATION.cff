@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "RailSem: Refinement-Checked Semantics for Payment-Rail Adapters"
+abstract: >-
+  Payment rails and the interface abstracting them as timed transition systems,
+  with a mechanised refinement check separating safety, availability and timing
+  failures, and a construction for the largest interface a given set of rails
+  can honestly implement.
+type: software
+authors:
+  - family-names: Sharma
+    given-names: Abhishek
+    email: abhicse24@gmail.com
+    orcid: "https://orcid.org/0009-0007-1103-2103"
+version: 1.0.0
+date-released: 2026-09-14
+license: MIT
+repository-code: "https://github.com/abhisheksharma2411/railsem"
+keywords:
+  - payment systems
+  - refinement checking
+  - timed transition systems
+  - formal methods
+references:
+  - type: software
+    title: "HoldSpec"
+    authors:
+      - family-names: Sharma
+        given-names: Abhishek
+    doi: "10.5281/zenodo.22244465"
+    year: 2026

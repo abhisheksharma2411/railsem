@@ -1,0 +1,3 @@
+# Model, checker and synthesis: standard library only.
+matplotlib>=3.8
+pytest>=8.0
