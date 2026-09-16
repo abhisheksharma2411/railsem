@@ -29,9 +29,10 @@ capture, capture part of it, void, refund. The interface is shaped like a card
 rail, because that is the rail its authors saw first, and whether the other
 rails can honour it is discovered one integration at a time. We model rails and
 the interface as timed transition systems and check refinement mechanically.
-Of twelve machines --- six rail archetypes and six card configurations derived
-from documented provider profiles, each capability carrying the documentation
-URL it was read from --- two refine a card-shaped interface. One of the ten
+The corpus has twelve machines: six rail archetypes and six card
+configurations derived from documented provider profiles, each capability
+carrying the documentation URL it was read from. Two of them refine a
+card-shaped interface. One of the ten
 failures is invisible to any structural checker: a documented Adyen
 configuration is clean on shape and wrong on the clock, because its
 authorisation is valid for ten days and the interface promises seven. Because
@@ -47,7 +48,7 @@ documented card configurations, from two providers, partial capture is already
 gone. We also measure what an adapter buys by presenting a rail's native event
 under the interface's nearest word: renaming an ACH return as a dispute removes
 both structural violations and leaves sixty days of advertised window that the
-event will never use, which is the outcome to be most careful about --- the
+event will never use. That is the outcome to be most careful about: the
 check is satisfied and the semantics still differ.
 \end{abstract}
 
@@ -69,9 +70,9 @@ and the first integration any platform writes is a card integration, so the
 interface takes that shape before anyone asks whether it fits the others.
 
 It mostly does not. A bank-transfer rail has no authorisation to hold and no
-partial anything: a debit is submitted and settles days later. An instant rail
-settles on submission and cannot be reversed --- undoing one means sending a
-separate payment back, which is a different payment with its own identity. A
+partial anything: a debit is submitted and settles days later. An instant rail settles on submission and cannot be reversed. Undoing one
+means sending a separate payment back, which is a different payment with its
+own identity. A
 direct-debit rail carries a statutory reversal right the payer exercises for
 eight weeks, which is not a dispute and is not a refund. The interface offers
 \texttt{refund} for all of them, and what happens next is an integration
@@ -86,9 +87,9 @@ interface. Two refine it. The violations split into three kinds with three
 different fixes, and one kind has no structural fix at all.
 
 \textbf{Timing as part of refinement.} A rail whose shape matches can still
-miss the interface's clock. Of the three machines that pass a structural check,
-one is wrong on timing --- a documented Adyen configuration whose authorisation
-outlives the seven days the interface promises. A checker without a clock
+miss the interface's clock. Of the three machines that pass a structural check, one is wrong on timing: a
+documented Adyen configuration whose authorisation outlives the seven days the
+interface promises. A checker without a clock
 certifies it.
 
 \textbf{What an honest interface can promise.} Given a set of rails there is a
@@ -100,11 +101,10 @@ operation, and no amount of adapter code recovers it.
 
 Half the corpus is not ours. Six card configurations are derived from
 HoldSpec's provider profiles~\cite{holdspec}, whose every capability carries a
-documentation URL and the sentence it was read from. They disagree with each
-other --- one documents a single capture per authorisation, another
-fifty-one; one a seven-day validity, another ten --- which means no interface
-can match all of them and the question was never whether to drop promises but
-which.
+documentation URL and the sentence it was read from. They disagree with each other. One documents a single capture per
+authorisation, another fifty-one; one a seven-day validity, another ten. No
+interface can match all of them, so the question was never whether to drop
+promises but which.
 
 \section{Background}
 
@@ -113,9 +113,8 @@ which.
 Multi-rail architecture is well described in engineering writing: a rail
 adapter abstracts construction, fees, confirmations and finality behind a
 single settlement interface so a new provider can be added without touching
-orchestration. The pattern is right and the descriptions are careful about
-what differs between rails --- settlement timelines, failure modes,
-reconciliation paths. What none of them supplies is a statement of what the
+orchestration. The pattern is right and the descriptions are careful about what differs
+between rails: settlement timelines, failure modes, reconciliation paths. What none of them supplies is a statement of what the
 interface promises, in a form that could be checked against a provider.
 
 \subsection{Formal work nearby}
@@ -123,9 +122,9 @@ interface promises, in a form that could be checked against a provider.
 Model checking has been applied to payment protocols: the security of the
 Lightning Network has been checked with state-space reduction that separates
 multi-hop verification from single-channel implementation, which is the same
-technique on a different object. Recent work analyses agent payment protocols
---- a systematic threat model of AP2 cataloguing 48 threats across five attack
-families~\cite{ap2}, and a security analysis of x402~\cite{x402}. Those are
+technique on a different object. Recent work analyses agent payment protocols. A systematic threat model of AP2
+catalogues 48 threats across five attack families~\cite{ap2}, and a security
+analysis of x402~\cite{x402} does the same for that protocol. Those are
 protocol-level security analyses of how an agent authorises a payment. The
 object here is the adapter between a platform and a provider, and the property
 is refinement rather than security.
@@ -205,9 +204,9 @@ $O(|S_A|\cdot|S_C|\cdot d)$, where $d$ bounds the out-degree of either machine.
 The largest $R$ satisfying Definition~\ref{def:refine} is the greatest fixed
 point of a monotone operator on the finite lattice $2^{S_A \times S_C}$, so it
 exists and is computable. The implementation does not compute it by iteration:
-because both machines are deterministic on labels --- at most one transition
-per (state, operation) pair --- each reachable pair has at most one successor
-per label, and a single breadth-first traversal of the product suffices, with
+because both machines are deterministic on labels, with at most one
+transition per (state, operation) pair, each reachable pair has at most one
+successor per label, and a single breadth-first traversal of the product suffices, with
 each pair visited once and each of its transitions checked against the three
 conditions. The product has at most $|S_A|\cdot|S_C|$ pairs and each is
 examined in $O(d)$.
@@ -225,8 +224,8 @@ cannot name. The qualifier is load-bearing and we had it wrong at first. A
 capability the interface does not expose is not a violation: the adapter is
 the restriction, and an operation the client cannot name is one the adapter
 never invokes. A card rail that supports refunds behind an interface with no
-refund is a refund nobody can reach. Spontaneous events are the opposite --- a
-dispute, a return, a reversal arrives whether anyone asked --- so only those
+refund is a refund nobody can reach. Spontaneous events are the opposite. A
+dispute, a return or a reversal arrives whether anyone asked, so only those
 count. Fixing this made the synthesised interface of Section~\ref{sec:synth}
 verify, which it had not.
 
@@ -278,7 +277,7 @@ against the result, which would fail if the construction were unsound.
 
 \section{Corpus}
 
-Six rail archetypes --- card, ACH, SEPA direct debit, an instant rail, a wallet,
+Six rail archetypes (card, ACH, SEPA direct debit, an instant rail, a wallet,
 and buy-now-pay-later --- written from how those classes of rail behave. They
 are ours and are described as such.
 
@@ -342,9 +341,9 @@ Across the corpus there are 20 availability violations and 8 timing violations,
 and no safety violations at all. The absence of safety failures is a
 consequence of the corrected condition in Section III-A: rails do plenty the
 interface cannot name, and almost all of it is client-initiated and therefore
-unreachable. The two spontaneous events that would have counted --- an ACH
-return and a SEPA reversal --- are renamed by the adapter, which
-Section~\ref{sec:renaming} examines.
+unreachable. The two spontaneous events that would have counted, an ACH return and a SEPA
+reversal, are renamed by the adapter. Section~\ref{sec:renaming} examines
+that.
 
 \begin{table}[t]
 \caption{Every machine against the card-shaped interface. ``arch'' is a rail
@@ -388,10 +387,9 @@ on an irrevocable rail.
 \label{fig:timing}
 \end{figure}
 
-Three of twelve machines pass a structural-only check. One of those three ---
-\texttt{adyen\_multiple\_partial\_captures} --- violates the interface's timing:
-its authorisation is documented as valid for ten days and the interface
-promises expiry at seven. A structural checker certifies it.
+Three of twelve machines pass a structural-only check. One of those three, \texttt{adyen\_multiple\_partial\_captures}, violates the
+interface's timing. Its authorisation is documented as valid for ten days and
+the interface promises expiry at seven. A structural checker certifies it.
 
 Timing accounts for 8 of the 28 violations in the corpus, 28.6\%. That share is a
 property of our profiles. What is not is the existence of a documented
@@ -418,10 +416,9 @@ days and re-run everything.
 
 Four perturbations, because they model different mistakes. \emph{Widening}
 takes $[l,h]$ to $[l-\delta, h+\delta]$: the rail may be faster and slower than
-written. \emph{Narrowing} is the reverse. Neither moves a point interval --- a
-ten-day expiry squeezed by three days is still ten days --- so the sweep also
-\emph{shifts} whole windows earlier and later, which is what reading ten where
-the profile said seven actually does. Unbounded windows are left alone: a right
+written. \emph{Narrowing} is the reverse. Neither moves a point interval, since a ten-day expiry squeezed by three days
+is still ten days. So the sweep also \emph{shifts} whole windows earlier and
+later, which is what reading ten where the profile said seven actually does. Unbounded windows are left alone: a right
 that does not expire does not expire three days sooner.
 
 Define the \emph{margin} of a timing violation as the number of days the rail's
@@ -434,9 +431,9 @@ Seven of the eight timing violations have a margin above one day and five have
 a margin above three (Figure~\ref{fig:margins}). The paper's central case is in
 the robust group: the Adyen ten-day authorisation against a seven-day promise
 has a margin of three, and only a three-day shift removes it, at which point
-that configuration refines. The one fragile violation is the ACH archetype
-settling in $[2,3]$ days against a promise of $[0,2]$ --- one day out, and
-exactly the kind of finding a day-granular model should be suspected of.
+that configuration refines. The one fragile violation is the ACH archetype settling in $[2,3]$ days
+against a promise of $[0,2]$. One day out, and exactly the kind of finding a
+day-granular model should be suspected of.
 
 The sweep is sharply asymmetric. Narrowing every rail by three days removes one
 timing violation of eight and changes no machine's verdict. Widening by a
@@ -445,9 +442,9 @@ is visible in the margins of the checks that \emph{pass}: 86 of 87 have zero
 slack, meeting the interface's window exactly rather than comfortably.
 
 That last number is a fact about the corpus's construction and not a discovery,
-and it would be dishonest to present it as one. The interface is the card
-machine with a single window relaxed --- that is the paper's thesis, stated in
-the title --- so a check the card rail satisfies it satisfies to the day. What
+and it would be dishonest to present it as one. The interface is the card machine with a single window relaxed, which is the
+paper's thesis and is stated in the title, so a check the card rail satisfies
+it satisfies to the day. What
 the asymmetry does establish is the direction of the risk. An interface written
 from one rail tolerates a second rail being faster than documented and tolerates
 nothing at all about it being slower, and settlement documentation is
@@ -485,9 +482,8 @@ Table~\ref{tab:synth} is the constructive result. Over the six rail archetypes
 the honest interface offers two operations. Settlement widens from the promised
 two days to seven; the dispute window from 120 days to 180.
 
-The row that should give a platform team most pause is the second. Across only
-the documented card configurations --- one payment method, two providers ---
-partial capture is already gone, because Stripe's default configuration
+The row that should give a platform team most pause is the second. Across only the documented card configurations, one payment method from two
+providers, partial capture is already gone. Stripe's default configuration
 documents a single capture per authorisation.
 
 Running the onboarding in 24 different orders gives the same answer about
@@ -530,8 +526,8 @@ Both fit comfortably inside the advertised window, with sixty and sixty-four
 days of it that the event will never use (Table~\ref{tab:renaming}). For SEPA
 the rename fires nothing at all: no safety violation, no timing violation, and
 the semantics is still wrong. That is the outcome to be most careful about,
-and it is a limit of what refinement against this interface can see rather than
-a bug in the checker --- the interface's vocabulary is too coarse to state the
+and it is a limit of what refinement against this interface can see, not a bug
+in the checker. The interface's vocabulary is too coarse to state the
 difference, so no check over it can find one.
 
 \section{Discussion}
@@ -544,10 +540,9 @@ interface promises, so nobody can check whether the next rail keeps it.
 \paragraph{Some promises cannot be abstracted} An instant rail is irrevocable.
 An interface offering refund over it is not missing an adapter feature; it is
 offering something that does not exist. The honest options are to drop the
-promise, to segment the interface by what the rail can do, or to implement
-refund as a new payment in the other direction and say so --- which is a
-different operation with a different identity, and the interface should name
-it differently.
+promise, to segment the interface by what the rail can do, or to implement refund as a new payment in the other direction and say so.
+That is a different operation with a different identity, and the interface
+should name it differently.
 
 \paragraph{Vocabulary bounds what checking can find} The SEPA rename passes
 every check because the interface has no word for a payer-initiated statutory
@@ -559,16 +554,16 @@ at all.
 
 Timing is whole days, and real settlement calendars are not. Cut-offs,
 weekends and holidays are not modelled.
-Section~\ref{sec:granularity} bounds what that costs for the timing results
---- seven of eight violations survive a day of transcription error, five
-survive three --- but bounding it is not removing it, and a rail whose real
-behaviour straddles a weekend is mismodelled in a way no uniform perturbation
+Section~\ref{sec:granularity} bounds what that costs for the timing results:
+seven of eight violations survive a day of transcription error and five
+survive three. Bounding it is not removing it. A rail whose real behaviour
+straddles a weekend is mismodelled in a way no uniform perturbation
 represents.
 
 The six archetypes are ours. They are written from published descriptions of
 how those rail classes behave, and they are not documented in the sense the
-other six are. Results resting on them --- including the headline that only
-\texttt{authorize} and \texttt{capture} survive --- inherit that.
+other six are. Results resting on them inherit that, including the headline that only
+\texttt{authorize} and \texttt{capture} survive.
 
 The documented six cover one payment method from two providers, because that is
 what the sibling artifact supplies. They are enough to show that documented
@@ -593,10 +588,9 @@ conformance suite is the instrument for it.
 
 One interface over many payment rails is the right pattern and the interface is
 usually a card interface. Checking it takes a model of each rail with a clock
-attached, and doing so finds that ten of twelve machines --- including five of
-six documented card configurations from two providers --- cannot honour what is
-promised, with more than a quarter of the failures invisible to any checker that
-ignores time. The constructive half is more useful than the negative one: for a given
+attached, and doing so finds that ten of twelve machines cannot honour what is promised,
+among them five of six documented card configurations from two providers. More
+than a quarter of the failures are invisible to any checker that ignores time. The constructive half is more useful than the negative one: for a given
 set of rails the largest honest interface is computable, and it names which
 rail costs which promise. Over six rail archetypes it offers authorise and
 capture, and that is what a platform actually has in common.
@@ -613,8 +607,8 @@ was read from, so they are checkable at the source; these seven are ours, and
 the only way to disagree with a particular interval is to see it. The table is
 generated from the machines the checker runs, not transcribed.
 
-A $\circ$ marks a spontaneous transition --- one the rail performs without
-being asked. Those are the transitions the safety condition~\eqref{eq:safety}
+A $\circ$ marks a spontaneous transition, one the rail performs without being
+asked. Those are the transitions the safety condition~\eqref{eq:safety}
 quantifies over, and the distinction is the correction described in
 Section~\ref{sec:model-timing}.
 
