@@ -149,7 +149,8 @@
       "sources": {
         "capture_bound": "https://docs.adyen.com/online-payments/capture/",
         "enablement": "https://docs.adyen.com/online-payments/capture/",
-        "remainder": "https://docs.adyen.com/online-payments/capture/"
+        "remainder": "https://docs.adyen.com/online-payments/capture/",
+        "validity": "https://docs.adyen.com/online-payments/adjust-authorisation/"
       },
       "stats": {
         "client_ops": 5,
@@ -842,14 +843,14 @@
     }
   },
   "provenance": {
-    "git": "unversioned",
+    "git": "e872747c599d57c6c8d63046f2ec62d34d511c9f-dirty",
     "p4": {
-      "git": "487a791f604f9617637bc0ff5f07211e0282f9a0",
+      "git": "0fc4a8924b05a7cbb793d3d45feee07436dee640",
       "source": "../holdspec/src (sibling checkout)",
       "version": "unknown"
     },
     "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-15T05:27:41Z"
+    "utc": "2026-09-16T01:33:08Z"
   }
 }

@@ -115,6 +115,22 @@ def build_claims() -> list[tuple[str, object, object]]:
         c.append(("ach settle margin, days", 1,
                   ach[0]["excess_days"] if ach else None))
 
+    if e1:
+        prov = e1["documented_provenance"]
+        fields = (("capture bound", ("capture_bound", "max_captures",
+                                     "over_capture", "over_capture_limit",
+                                     "remainder")),
+                  ("validity", ("validity", "expiry")))
+        documented = sum(
+            1 for p in prov.values() for _f, keys in fields
+            if any(k in p.get("sources", {}) for k in keys))
+        c.append(("documented timing parameters", 8, documented))
+        c.append(("timing parameters in total", 30, len(prov) * 5))
+        c.append(("profiles documenting a window", 0, sum(
+            1 for p in prov.values()
+            if {"settlement window", "refund window", "dispute window"}
+            - set(p.get("assumed", [])))))
+
     return c
 
 
