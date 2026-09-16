@@ -843,14 +843,14 @@
     }
   },
   "provenance": {
-    "git": "e872747c599d57c6c8d63046f2ec62d34d511c9f-dirty",
+    "git": "330b1265122c8f3098f397b909f0f4e2b2358341",
     "p4": {
-      "git": "0fc4a8924b05a7cbb793d3d45feee07436dee640",
+      "git": "27f4ede9b454fa280d77c615c8b7a313b1e0d718",
       "source": "../holdspec/src (sibling checkout)",
       "version": "unknown"
     },
     "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-16T01:33:08Z"
+    "utc": "2026-09-16T01:45:52Z"
   }
 }

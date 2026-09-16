@@ -92,8 +92,9 @@ documented Adyen configuration whose authorisation outlives the seven days the
 interface promises. A checker without a clock
 certifies it.
 
-\textbf{What an honest interface can promise.} Given a set of rails there is a
-largest interface all of them refine, and it is constructible. Over six rail
+\textbf{What an interface can promise over a given set of rails.} Given a set
+of rails there is a largest interface, \emph{within this model}, that all of
+them refine, and it is constructible. Over six rail
 archetypes it offers \texttt{authorize} and \texttt{capture}. We also report
 which rail is responsible for each lost promise, because that is the form a
 platform team can act on: supporting an instant rail costs the refund
@@ -270,10 +271,21 @@ returns an error the interface does not document.
 \label{sec:synth}
 
 For a finite set of rails the largest interface all of them refine is
-constructible. A transition survives only if every rail can perform it from the
-corresponding state; a surviving transition's window widens to cover every
+constructible. A transition survives only if every rail can perform it from
+the corresponding state; a surviving transition's window widens to cover every
 rail's. The construction is checked rather than asserted: every rail is run
 against the result, which would fail if the construction were unsound.
+
+Maximality is relative to three things and the qualification is not
+decoration. It is maximal over \emph{these} rail machines, so adding a rail
+can only shrink it. It is maximal within \emph{this} vocabulary: the result is
+the largest interface expressible in the operations the abstract machine
+names, and Section~\ref{sec:renaming} exhibits a semantic difference the
+vocabulary cannot state at all, so a richer vocabulary would give a different
+and not merely larger answer. And it is maximal at \emph{this} timing
+granularity, where intervals are whole days. We therefore call it the largest
+interface admitted by this model, and not an unqualified largest honest
+interface.
 
 \section{Corpus}
 
@@ -571,10 +583,15 @@ configurations disagree; they are not a survey.
 
 The profiles record capture and validity semantics and say nothing about
 settlement, refund or dispute windows, which are taken from the card archetype
-and marked as assumed. Any result that turns on those numbers is resting on our
-values rather than documented ones, and the timing violation in
-\texttt{adyen\_multiple\_partial\_captures} is not: it turns on the documented
-ten-day validity, with three days of margin.
+and marked as assumed. Table~\ref{tab:provenance} gives the split parameter by
+parameter: 8 of 30 timing parameters across the six documented configurations
+were read from provider documentation, and none of the three windows ever is.
+Any result turning on an assumed parameter rests on our value and not a
+provider's. The timing violation in
+\texttt{adyen\_multiple\_partial\_captures} does not: it turns on the
+documented ten-day validity, with three days of margin.
+
+\input{provenance_table}
 
 Refinement here is over a single payment in isolation. Concurrency between
 operations on one payment, and the idempotency of retries, are the subject
@@ -588,12 +605,15 @@ conformance suite is the instrument for it.
 
 One interface over many payment rails is the right pattern and the interface is
 usually a card interface. Checking it takes a model of each rail with a clock
-attached, and doing so finds that ten of twelve machines cannot honour what is promised,
-among them five of six documented card configurations from two providers. More
-than a quarter of the failures are invisible to any checker that ignores time. The constructive half is more useful than the negative one: for a given
-set of rails the largest honest interface is computable, and it names which
-rail costs which promise. Over six rail archetypes it offers authorise and
-capture, and that is what a platform actually has in common.
+attached, and doing so finds that ten of twelve machines cannot honour what is promised. The
+twelve are six archetypes we wrote and six configurations derived from
+documented provider profiles, and the failures divide five and five. More
+than a quarter of the failures are invisible to any checker that ignores time. The constructive half is more useful than the negative one: for a given set of
+rails the largest interface admitted by this model is computable, and it names
+which rail costs which promise. Over the six rail archetypes it offers
+authorise and capture. That figure rests on machines we wrote; over the six
+documented configurations, which are one payment method from two providers,
+the surviving set is authorise, capture, refund and void.
 
 \clearpage
 \appendix
@@ -617,8 +637,7 @@ Section~\ref{sec:model-timing}.
 \section*{Artifact availability}
 
 Code, rail profiles, the refinement checker, the synthesis and every results
-file are at \url{https://github.com/abhisheksharma2411/railsem}, archived at
-DOI~\texttt{ZENODO\_DOI\_PLACEHOLDER}. \texttt{make reproduce} runs the whole
+file are at \url{https://github.com/abhisheksharma2411/railsem}. An archival DOI is forthcoming. \texttt{make reproduce} runs the whole
 pipeline from a clean checkout, fetching HoldSpec for the documented profiles.
 No number in the text is entered by hand; \texttt{scripts/verify\_claims.py}
 checks each against the results files.

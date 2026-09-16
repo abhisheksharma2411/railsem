@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Every timing parameter of the six documented configurations, marked \textbf{D} where it was read from provider documentation and A where it is assumed from the card archetype. 8 of 30 are documented. A timing result that turns on an A rests on our value, not a provider's; the ten-versus-seven authorisation failure turns on a \textbf{D}.}
+\label{tab:provenance}
+\centering
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+profile & capture bound & validity & settlement & refund & dispute\\
+\midrule
+\texttt{adyen\_card\_default} & \textbf{D} & \textbf{D} & A & A & A\\
+\texttt{adyen\_multiple\_partial\_captures} & \textbf{D} & \textbf{D} & A & A & A\\
+\texttt{incremental\_auth} & A & A & A & A & A\\
+\texttt{stripe\_card\_default} & \textbf{D} & \textbf{D} & A & A & A\\
+\texttt{stripe\_multicapture} & \textbf{D} & A & A & A & A\\
+\texttt{stripe\_overcapture} & \textbf{D} & A & A & A & A\\
+\bottomrule
+\end{tabular}
+\end{table}
