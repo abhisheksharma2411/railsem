@@ -17,6 +17,7 @@ authors:
     orcid: "https://orcid.org/0009-0007-1103-2103"
 version: "1.0.1"
 date-released: 2026-11-29
+doi: "10.5281/zenodo.24647260"
 license: MIT
 repository-code: "https://github.com/abhisheksharma2411/railsem"
 keywords:

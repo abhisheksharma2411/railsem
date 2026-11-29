@@ -5,7 +5,7 @@ many providers (authorize, capture, capture_partial, void, refund), and those
 five are a card rail's operations, because the card integration was written
 first. RailSem checks mechanically whether other rails can honour it.
 
-Release **v1.0.1**. Paper: `paper/railsem.pdf`.
+Release **v1.0.1**. DOI [10.5281/zenodo.24647260](https://doi.org/10.5281/zenodo.24647260). Paper: `paper/railsem.pdf`.
 
 ## What is checked
 

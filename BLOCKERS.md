@@ -5,13 +5,10 @@ done from this checkout.
 
 ## Release v1.0.1 and its Zenodo DOI
 
-The repository is public and `main` carries v1.0.1 (made public and pushed
-2026-11-29). Not yet done: tag `v1.0.1`, publish the GitHub release, let Zenodo archive it (enable the repository in Zenodo first).
-Then `python scripts/insert_doi.py 10.5281/zenodo.NNNNNNNN`, rebuild with
-`make paper arxiv check-paper`, and commit. The DOI goes in the artifact
-statement, COMMENTS, README and CITATION.cff, never in arXiv's External DOI.
-`CITATION.cff` carries `date-released: 2026-11-29`; change it if the release
-is cut on a later date.
+Done 2026-11-29: repository public, tag `v1.0.1`, GitHub release, Zenodo
+version DOI 10.5281/zenodo.24647260 (concept DOI 10.5281/zenodo.24647259),
+inserted with `scripts/insert_doi.py`. The tagged snapshot predates the DOI
+commit, as it must; the DOI goes in COMMENTS, never in arXiv's External DOI.
 
 ## arXiv submission
 

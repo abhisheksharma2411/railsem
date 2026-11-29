@@ -14,7 +14,7 @@ CROSS-LIST
 cs.SE, cs.LO
 
 COMMENTS
-8 pages, 5 figures, 6 tables. Code, machines, provenance records and all results: https://github.com/abhisheksharma2411/railsem (release v1.0.1)
+8 pages, 5 figures, 6 tables. Code, machines, provenance records and all results: https://github.com/abhisheksharma2411/railsem (release v1.0.1, DOI 10.5281/zenodo.24647260)
 
 REPORT NUMBER
 (blank)
