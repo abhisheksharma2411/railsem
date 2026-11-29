@@ -3,16 +3,10 @@
 Everything below needs the author's accounts or a decision; none of it can be
 done from this checkout.
 
-## The repository is private
-
-`github.com/abhisheksharma2411/railsem` is private, and the paper's artifact
-statement and the arXiv COMMENTS link to it. Make it public before the arXiv
-submission, or the artifact link in a posted preprint does not resolve.
-
 ## Release v1.0.1 and its Zenodo DOI
 
-Prepared locally and not executed: push the branch, tag `v1.0.1`, publish the
-GitHub release, let Zenodo archive it (enable the repository in Zenodo first).
+The repository is public and `main` carries v1.0.1 (made public and pushed
+2026-11-29). Not yet done: tag `v1.0.1`, publish the GitHub release, let Zenodo archive it (enable the repository in Zenodo first).
 Then `python scripts/insert_doi.py 10.5281/zenodo.NNNNNNNN`, rebuild with
 `make paper arxiv check-paper`, and commit. The DOI goes in the artifact
 statement, COMMENTS, README and CITATION.cff, never in arXiv's External DOI.
