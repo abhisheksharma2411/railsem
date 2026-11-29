@@ -1,5 +1,10 @@
 {
   "config": {
+    "count_by_kind": {
+      "archetype": 6,
+      "documented": 5,
+      "synthetic": 1
+    },
     "machines": 12
   },
   "headline": {
@@ -8,24 +13,45 @@
     ],
     "machines": 12,
     "n_hidden": 1,
+    "n_hidden_if_no_cancel_after_partial": 0,
     "share_of_violations_that_are_timing": 0.2857142857142857,
     "structurally_clean": 3,
+    "structurally_clean_by_kind": {
+      "archetype": [
+        "card"
+      ],
+      "documented": [
+        "adyen_multiple_partial_captures"
+      ],
+      "synthetic": [
+        "incremental_auth"
+      ]
+    },
+    "structurally_clean_machines": [
+      "adyen_multiple_partial_captures",
+      "card",
+      "incremental_auth"
+    ],
     "timing_violations_total": 8
   },
   "provenance": {
-    "git": "330b1265122c8f3098f397b909f0f4e2b2358341",
+    "git": "abde23dcd7c0474ea7f5ca3ef4db3c57b70fcee7",
     "p4": {
-      "git": "27f4ede9b454fa280d77c615c8b7a313b1e0d718",
-      "source": "../holdspec/src (sibling checkout)",
-      "version": "unknown"
+      "commit": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "git_head": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "profiles_sha256": "8ba2c33c32aae512086e498888a2e1e827877c9d86bfa870ac8e25fa1edc36c6",
+      "source": "vendor",
+      "version": "1.0.4",
+      "version_doi": "10.5281/zenodo.23226338"
     },
-    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-16T01:45:53Z"
+    "utc": "2026-11-29T08:11:59Z"
   },
   "rows": [
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "ach",
       "structural_clean": false,
       "structural_violations": 3,
@@ -37,6 +63,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "documented",
       "machine": "adyen_card_default",
       "structural_clean": false,
       "structural_violations": 2,
@@ -48,6 +75,7 @@
     },
     {
       "certified_by_structural_but_wrong": true,
+      "kind": "documented",
       "machine": "adyen_multiple_partial_captures",
       "structural_clean": true,
       "structural_violations": 0,
@@ -59,6 +87,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "bnpl",
       "structural_clean": false,
       "structural_violations": 1,
@@ -74,6 +103,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "card",
       "structural_clean": true,
       "structural_violations": 0,
@@ -83,6 +113,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "synthetic",
       "machine": "incremental_auth",
       "structural_clean": true,
       "structural_violations": 0,
@@ -92,6 +123,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "instant",
       "structural_clean": false,
       "structural_violations": 4,
@@ -101,6 +133,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "sepa",
       "structural_clean": false,
       "structural_violations": 3,
@@ -110,6 +143,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "documented",
       "machine": "stripe_card_default",
       "structural_clean": false,
       "structural_violations": 2,
@@ -119,6 +153,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "documented",
       "machine": "stripe_multicapture",
       "structural_clean": false,
       "structural_violations": 1,
@@ -128,6 +163,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "documented",
       "machine": "stripe_overcapture",
       "structural_clean": false,
       "structural_violations": 2,
@@ -137,6 +173,7 @@
     },
     {
       "certified_by_structural_but_wrong": false,
+      "kind": "archetype",
       "machine": "wallet",
       "structural_clean": false,
       "structural_violations": 2,
@@ -144,5 +181,31 @@
       "timing_details": [],
       "timing_only": 0
     }
-  ]
+  ],
+  "sensitivity": {
+    "as_modelled": {
+      "availability": 0,
+      "availability_details": [],
+      "hidden_from_structural_check": true,
+      "refines": false,
+      "structural_clean": true,
+      "timing": 1,
+      "void_after_partial": true
+    },
+    "hidden_failure_depends_on_assumption": true,
+    "machine": "adyen_multiple_partial_captures",
+    "parameter": "void_after_partial",
+    "status": "assumed",
+    "without_cancel_after_partial_capture": {
+      "availability": 1,
+      "availability_details": [
+        "the interface offers void in captured and the rail cannot do it in captured"
+      ],
+      "hidden_from_structural_check": false,
+      "refines": false,
+      "structural_clean": false,
+      "timing": 1,
+      "void_after_partial": false
+    }
+  }
 }

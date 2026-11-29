@@ -1,21 +1,5 @@
 {
   "config": {
-    "archetypes": [
-      "ach",
-      "bnpl",
-      "card",
-      "instant",
-      "sepa",
-      "wallet"
-    ],
-    "documented": [
-      "adyen_card_default",
-      "adyen_multiple_partial_captures",
-      "incremental_auth",
-      "stripe_card_default",
-      "stripe_multicapture",
-      "stripe_overcapture"
-    ],
     "interface": {
       "client_ops": 5,
       "name": "abstract",
@@ -28,6 +12,26 @@
         "voided"
       ],
       "transitions": 10
+    },
+    "machines_by_kind": {
+      "archetype": [
+        "ach",
+        "bnpl",
+        "card",
+        "instant",
+        "sepa",
+        "wallet"
+      ],
+      "documented": [
+        "adyen_card_default",
+        "adyen_multiple_partial_captures",
+        "stripe_card_default",
+        "stripe_multicapture",
+        "stripe_overcapture"
+      ],
+      "synthetic": [
+        "incremental_auth"
+      ]
     }
   },
   "documented_disagreements": {
@@ -48,12 +52,6 @@
       },
       {
         "profiles": [
-          "incremental_auth"
-        ],
-        "value": "2"
-      },
-      {
-        "profiles": [
           "stripe_multicapture"
         ],
         "value": "51"
@@ -69,7 +67,6 @@
       },
       {
         "profiles": [
-          "incremental_auth",
           "stripe_card_default",
           "stripe_multicapture",
           "stripe_overcapture"
@@ -89,8 +86,7 @@
       },
       {
         "profiles": [
-          "adyen_multiple_partial_captures",
-          "incremental_auth"
+          "adyen_multiple_partial_captures"
         ],
         "value": "True"
       }
@@ -98,25 +94,178 @@
   },
   "documented_provenance": {
     "adyen_card_default": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
+      "assumed_parameters": [
+        "capture_window",
+        "settlement_window",
+        "refund_window",
+        "dispute_window",
+        "authorize_window",
+        "fail_window",
+        "void_window"
       ],
-      "documented": {
-        "max_captures": 1,
-        "over_capture_pct": 0.0,
-        "validity_days": 10.0,
-        "void_after_partial": false
-      },
+      "documented_parameters": [
+        "max_captures",
+        "void_after_partial",
+        "validity_days"
+      ],
+      "facts": [
+        {
+          "context": "Adyen's default capture configuration; multiple partial capture is off unless enabled by Adyen support.",
+          "note": "The remainder is cancelled after the first partial capture, so no second capture is possible.",
+          "parameter": "max_captures",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Any unclaimed amount that is left over after partially capturing a payment is automatically cancelled.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Multiple partial capture is disabled by default, so you need to contact our Support Team to enable this feature.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            }
+          ],
+          "status": "documented",
+          "value": 1
+        },
+        {
+          "context": "Adyen's default capture configuration.",
+          "note": "Nothing remains authorised after a partial capture, and a captured payment cannot be cancelled.",
+          "parameter": "void_after_partial",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Any unclaimed amount that is left over after partially capturing a payment is automatically cancelled.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "After a payment has been captured, you can no longer cancel it.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/cancel/"
+            }
+          ],
+          "status": "documented",
+          "value": false
+        },
+        {
+          "context": "Visa scheme validity for cardholder-initiated card-not-present transactions, standard authorisation. Not Extended-Auth (30 days) or the pre-authorisation rows. This is the scheme's period; Adyen separately expires authorisations after 28 days for the global card schemes, which also lies outside a seven-day promise.",
+          "note": "",
+          "parameter": "validity_days",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Capturing Visa cardholder-initiated card-not-present transactions (CIT CnP) after the 10-day validity period may also incur an additional Extended Authorisation scheme fee, depending on regional requirements.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            },
+            {
+              "form": "table",
+              "header": "Scheme | Debit/credit | Environment | Authorization type | MCC | Days",
+              "quote": "Visa | All | CNP Cardholder-initiated transactions (CIT) Applies to: Ecommerce / ContAuth + CardOnFile Ecommerce + Subscription / UnscheduledCardOnFile | All | All | 10 days",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "For the global card schemes, Adyen expires (pre-)authorization requests automatically after 28 days from the day the payment is authorized.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            }
+          ],
+          "status": "documented",
+          "value": 10.0
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "capture_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "settlement_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[1,2]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "refund_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "dispute_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,120]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "authorize_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "fail_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "void_window",
+          "profile": "adyen_card_default",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        }
+      ],
+      "kind": "documented",
       "profile": "adyen_card_default",
       "provider": "Adyen",
       "rail": "adyen_card_default",
-      "sources": {
-        "capture_bound": "https://docs.adyen.com/online-payments/capture/",
-        "remainder": "https://docs.adyen.com/online-payments/capture/",
-        "validity": "https://docs.adyen.com/online-payments/adjust-authorisation/"
-      },
       "stats": {
         "client_ops": 4,
         "name": "adyen_card_default",
@@ -129,29 +278,187 @@
           "voided"
         ],
         "transitions": 8
+      },
+      "values": {
+        "max_captures": 1,
+        "over_capture_pct": 0.0,
+        "validity_days": 10.0,
+        "void_after_partial": false
       }
     },
     "adyen_multiple_partial_captures": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
+      "assumed_parameters": [
+        "void_after_partial",
+        "capture_window",
+        "settlement_window",
+        "refund_window",
+        "dispute_window",
+        "authorize_window",
+        "fail_window",
+        "void_window"
       ],
-      "documented": {
-        "max_captures": -1,
-        "over_capture_pct": 0.0,
-        "validity_days": 10.0,
-        "void_after_partial": true
-      },
+      "documented_parameters": [
+        "max_captures",
+        "validity_days"
+      ],
+      "facts": [
+        {
+          "context": "Multiple partial captures, enabled on request by Adyen support. No fixed limit on their number is stated.",
+          "note": "-1 is HoldSpec's encoding of 'more than one, no stated limit'.",
+          "parameter": "max_captures",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "The unclaimed amount after an initial partial capture is not automatically cancelled.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Multiple partial capture is disabled by default, so you need to contact our Support Team to enable this feature.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            }
+          ],
+          "status": "documented",
+          "value": -1
+        },
+        {
+          "context": "Multiple partial captures.",
+          "note": "HoldSpec models an explicit cancel of the remainder after a partial capture, and RailSem consumes that model. The capture page says only that the remainder is not cancelled automatically; the cancel page says a captured payment can no longer be cancelled. The value is therefore not documented, and it is the reason this configuration has no availability violation: without it the interface's void after capture is unavailable. Its verdict is reported both ways.",
+          "parameter": "void_after_partial",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "The unclaimed amount after an initial partial capture is not automatically cancelled.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/capture/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "After a payment has been captured, you can no longer cancel it.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/cancel/"
+            }
+          ],
+          "status": "assumed",
+          "value": true
+        },
+        {
+          "context": "Visa scheme validity for cardholder-initiated card-not-present transactions, standard authorisation. Not Extended-Auth (30 days) or the pre-authorisation rows. This is the scheme's period; Adyen separately expires authorisations after 28 days for the global card schemes, which also lies outside a seven-day promise.",
+          "note": "HoldSpec v1.0.4 cites a sentence for this value that states no period ('The authorisation is valid for a limited period ...'). Replaced with the sentence that ties ten days to Visa CIT CnP.",
+          "parameter": "validity_days",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Capturing Visa cardholder-initiated card-not-present transactions (CIT CnP) after the 10-day validity period may also incur an additional Extended Authorisation scheme fee, depending on regional requirements.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            },
+            {
+              "form": "table",
+              "header": "Scheme | Debit/credit | Environment | Authorization type | MCC | Days",
+              "quote": "Visa | All | CNP Cardholder-initiated transactions (CIT) Applies to: Ecommerce / ContAuth + CardOnFile Ecommerce + Subscription / UnscheduledCardOnFile | All | All | 10 days",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            },
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "For the global card schemes, Adyen expires (pre-)authorization requests automatically after 28 days from the day the payment is authorized.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.adyen.com/online-payments/adjust-authorisation/"
+            }
+          ],
+          "status": "documented",
+          "value": 10.0
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "capture_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "settlement_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[1,2]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "refund_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "dispute_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,120]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "authorize_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "fail_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "void_window",
+          "profile": "adyen_multiple_partial_captures",
+          "provider": "Adyen",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        }
+      ],
+      "kind": "documented",
       "profile": "adyen_multiple_partial_captures",
       "provider": "Adyen",
       "rail": "adyen_multiple_partial_captures",
-      "sources": {
-        "capture_bound": "https://docs.adyen.com/online-payments/capture/",
-        "enablement": "https://docs.adyen.com/online-payments/capture/",
-        "remainder": "https://docs.adyen.com/online-payments/capture/",
-        "validity": "https://docs.adyen.com/online-payments/adjust-authorisation/"
-      },
       "stats": {
         "client_ops": 5,
         "name": "adyen_multiple_partial_captures",
@@ -164,59 +471,159 @@
           "voided"
         ],
         "transitions": 10
-      }
-    },
-    "incremental_auth": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
-      ],
-      "documented": {
-        "max_captures": 2,
-        "over_capture_pct": 0.0,
-        "validity_days": 7.0,
-        "void_after_partial": true
       },
-      "profile": "incremental_auth",
-      "provider": "synthetic",
-      "rail": "incremental_auth",
-      "sources": {},
-      "stats": {
-        "client_ops": 5,
-        "name": "incremental_auth",
-        "states": 9,
-        "terminal": [
-          "disputed",
-          "expired",
-          "failed",
-          "refunded",
-          "voided"
-        ],
-        "transitions": 10
+      "values": {
+        "max_captures": -1,
+        "over_capture_pct": 0.0,
+        "validity_days": 10.0,
+        "void_after_partial": true
       }
     },
     "stripe_card_default": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
+      "assumed_parameters": [
+        "capture_window",
+        "settlement_window",
+        "refund_window",
+        "dispute_window",
+        "authorize_window",
+        "fail_window",
+        "void_window"
       ],
-      "documented": {
-        "max_captures": 1,
-        "over_capture_pct": 0.0,
-        "validity_days": 7.0,
-        "void_after_partial": false
-      },
+      "documented_parameters": [
+        "max_captures",
+        "void_after_partial",
+        "validity_days"
+      ],
+      "facts": [
+        {
+          "context": "Online card payments without multicapture; Stripe qualifies the rule as holding 'for most payments'.",
+          "note": "",
+          "parameter": "max_captures",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Although some card payments are eligible for multicapture, you can only perform one capture on an authorized payment for most payments. If you partially capture a payment, you can\u2019t perform another capture for the difference.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+            }
+          ],
+          "status": "documented",
+          "value": 1
+        },
+        {
+          "context": "Single-capture card payments.",
+          "note": "The remainder is released by the partial capture itself, so nothing is left authorised to void.",
+          "parameter": "void_after_partial",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "A partial capture automatically releases the remaining amount.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+            }
+          ],
+          "status": "documented",
+          "value": false
+        },
+        {
+          "context": "Customer-initiated, card-not-present; Visa, Mastercard, American Express and Discover. Not the merchant-initiated Visa window (5 days, exactly 4 days 18 hours), not card-present (2 days; Visa 5), and not an extended authorization.",
+          "note": "",
+          "parameter": "validity_days",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "table",
+              "header": "Card brand | Merchant-Initiated Transaction authorization validity window | Customer-Initiated Transaction authorization validity window",
+              "quote": "Visa | 5 days* | 7 days\nMastercard | 7 days | 7 days\nAmerican Express | 7 days | 7 days\nDiscover | 7 days | 7 days",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+            }
+          ],
+          "status": "documented",
+          "value": 7.0
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "capture_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "settlement_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[1,2]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "refund_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "dispute_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,120]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "authorize_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "fail_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "void_window",
+          "profile": "stripe_card_default",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        }
+      ],
+      "kind": "documented",
       "profile": "stripe_card_default",
       "provider": "Stripe",
       "rail": "stripe_card_default",
-      "sources": {
-        "expiry": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
-        "max_captures": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
-        "remainder": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
-        "validity": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
-      },
       "stats": {
         "client_ops": 4,
         "name": "stripe_card_default",
@@ -229,29 +636,151 @@
           "voided"
         ],
         "transitions": 8
-      }
-    },
-    "stripe_multicapture": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
-      ],
-      "documented": {
-        "max_captures": 51,
+      },
+      "values": {
+        "max_captures": 1,
         "over_capture_pct": 0.0,
         "validity_days": 7.0,
         "void_after_partial": false
-      },
+      }
+    },
+    "stripe_multicapture": {
+      "assumed_parameters": [
+        "validity_days",
+        "capture_window",
+        "settlement_window",
+        "refund_window",
+        "dispute_window",
+        "authorize_window",
+        "fail_window",
+        "void_window"
+      ],
+      "documented_parameters": [
+        "max_captures",
+        "void_after_partial"
+      ],
+      "facts": [
+        {
+          "context": "Multicapture: online card payments with manual capture, on IC+ pricing; most networks restrict it to card-not-present sales of goods shipped separately.",
+          "note": "50 non-final captures plus one final capture.",
+          "parameter": "max_captures",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Stripe allows up to 50 non-final captures for a single PaymentIntent. You can then perform one additional final capture to complete the payment.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/multicapture"
+            }
+          ],
+          "status": "documented",
+          "value": 51
+        },
+        {
+          "context": "Multicapture.",
+          "note": "A partially captured PaymentIntent ends succeeded, never canceled; its remainder is released by a final capture or when the authorisation window expires.",
+          "parameter": "void_after_partial",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "prose",
+              "header": "",
+              "quote": "Uncaptured PaymentIntents transition to canceled, while partially captured PaymentIntents transition to succeeded.",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/multicapture"
+            }
+          ],
+          "status": "documented",
+          "value": false
+        },
+        {
+          "context": "Customer-initiated, card-not-present; Visa, Mastercard, American Express and Discover. Not the merchant-initiated Visa window (5 days, exactly 4 days 18 hours), not card-present (2 days; Visa 5), and not an extended authorization.",
+          "note": "This configuration's own page states no authorisation window. Seven days is the place-a-hold page's customer-initiated card-not-present window, applied here by inference.",
+          "parameter": "validity_days",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": 7.0
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "capture_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "settlement_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[1,2]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "refund_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "dispute_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,120]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "authorize_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "fail_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "void_window",
+          "profile": "stripe_multicapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        }
+      ],
+      "kind": "documented",
       "profile": "stripe_multicapture",
       "provider": "Stripe",
       "rail": "stripe_multicapture",
-      "sources": {
-        "capture_bound": "https://docs.stripe.com/payments/multicapture",
-        "close": "https://docs.stripe.com/payments/multicapture",
-        "max_captures": "https://docs.stripe.com/payments/multicapture",
-        "remainder": "https://docs.stripe.com/payments/multicapture"
-      },
       "stats": {
         "client_ops": 5,
         "name": "stripe_multicapture",
@@ -264,28 +793,154 @@
           "voided"
         ],
         "transitions": 9
+      },
+      "values": {
+        "max_captures": 51,
+        "over_capture_pct": 0.0,
+        "validity_days": 7.0,
+        "void_after_partial": false
       }
     },
     "stripe_overcapture": {
-      "assumed": [
-        "settlement window",
-        "refund window",
-        "dispute window"
+      "assumed_parameters": [
+        "max_captures",
+        "void_after_partial",
+        "validity_days",
+        "capture_window",
+        "settlement_window",
+        "refund_window",
+        "dispute_window",
+        "authorize_window",
+        "fail_window",
+        "void_window"
       ],
-      "documented": {
-        "max_captures": 1,
-        "over_capture_pct": 15.0,
-        "validity_days": 7.0,
-        "void_after_partial": false
-      },
+      "documented_parameters": [
+        "over_capture_pct"
+      ],
+      "facts": [
+        {
+          "context": "Overcapture.",
+          "note": "The overcapture page states no capture count. One capture is the place-a-hold page's rule for most payments, applied here by inference.",
+          "parameter": "max_captures",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": 1
+        },
+        {
+          "context": "Overcapture.",
+          "note": "The overcapture page does not address partial capture. That a partial capture releases the remainder is the place-a-hold page's statement, applied here by inference.",
+          "parameter": "void_after_partial",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": false
+        },
+        {
+          "context": "Customer-initiated, card-not-present; Visa, Mastercard, American Express and Discover. Not the merchant-initiated Visa window (5 days, exactly 4 days 18 hours), not card-present (2 days; Visa 5), and not an extended authorization.",
+          "note": "This configuration's own page states no authorisation window. Seven days is the place-a-hold page's customer-initiated card-not-present window, applied here by inference.",
+          "parameter": "validity_days",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": 7.0
+        },
+        {
+          "context": "Visa, merchant country global, 'all other merchant categories'. The same table gives +15% to +30% for other networks, countries and merchant categories.",
+          "note": "No transition reads this value: the interface has no operation that captures more than was authorised.",
+          "parameter": "over_capture_pct",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [
+            {
+              "form": "table",
+              "header": "Card brand | Merchant country | Merchant category | Percent limit",
+              "quote": " | Global** | All other merchant categories | +15%",
+              "retrieved": "2026-11-28",
+              "url": "https://docs.stripe.com/payments/overcapture"
+            }
+          ],
+          "status": "documented",
+          "value": 15.0
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "capture_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "settlement_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[1,2]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "refund_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,1]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "The card archetype's window. No provider page in the corpus states settlement, refund, dispute or capture timing for this configuration.",
+          "parameter": "dispute_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,120]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "authorize_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "fail_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        },
+        {
+          "context": "Every transaction under this configuration; taken from the card archetype, not from the provider.",
+          "note": "Modelled as instantaneous, as in the card archetype.",
+          "parameter": "void_window",
+          "profile": "stripe_overcapture",
+          "provider": "Stripe",
+          "sources": [],
+          "status": "assumed",
+          "value": "[0,0]d"
+        }
+      ],
+      "kind": "documented",
       "profile": "stripe_overcapture",
       "provider": "Stripe",
       "rail": "stripe_overcapture",
-      "sources": {
-        "eligibility": "https://docs.stripe.com/payments/overcapture",
-        "over_capture": "https://docs.stripe.com/payments/overcapture",
-        "over_capture_limit": "https://docs.stripe.com/payments/overcapture"
-      },
       "stats": {
         "client_ops": 4,
         "name": "stripe_overcapture",
@@ -298,6 +953,12 @@
           "voided"
         ],
         "transitions": 8
+      },
+      "values": {
+        "max_captures": 1,
+        "over_capture_pct": 15.0,
+        "validity_days": 7.0,
+        "void_after_partial": false
       }
     }
   },
@@ -308,23 +969,80 @@
       "adyen_multiple_partial_captures",
       "bnpl"
     ],
-    "archetypes": 6,
-    "archetypes_refining": 1,
-    "documented": 6,
-    "documented_refining": 1,
+    "count_by_kind": {
+      "archetype": 6,
+      "documented": 5,
+      "synthetic": 1
+    },
+    "failing": [
+      "ach",
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "bnpl",
+      "instant",
+      "sepa",
+      "stripe_card_default",
+      "stripe_multicapture",
+      "stripe_overcapture",
+      "wallet"
+    ],
+    "failing_by_kind": {
+      "archetype": [
+        "ach",
+        "bnpl",
+        "instant",
+        "sepa",
+        "wallet"
+      ],
+      "documented": [
+        "adyen_card_default",
+        "adyen_multiple_partial_captures",
+        "stripe_card_default",
+        "stripe_multicapture",
+        "stripe_overcapture"
+      ],
+      "synthetic": []
+    },
     "failing_on_timing_alone": [
       "adyen_multiple_partial_captures"
     ],
     "machines": 12,
+    "n_failing": 10,
     "n_refining": 2,
     "refining": [
       "card",
       "incremental_auth"
     ],
+    "refining_by_kind": {
+      "archetype": [
+        "card"
+      ],
+      "documented": [],
+      "synthetic": [
+        "incremental_auth"
+      ]
+    },
     "totals": {
       "availability": 20,
       "safety": 0,
       "timing": 8
+    },
+    "totals_by_kind": {
+      "archetype": {
+        "availability": 13,
+        "safety": 0,
+        "timing": 6
+      },
+      "documented": {
+        "availability": 7,
+        "safety": 0,
+        "timing": 2
+      },
+      "synthetic": {
+        "availability": 0,
+        "safety": 0,
+        "timing": 0
+      }
     }
   },
   "per_machine": {
@@ -334,7 +1052,7 @@
         "safety": 0,
         "timing": 1
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 4,
       "pairs_explored": 7,
       "refines": false,
@@ -398,7 +1116,7 @@
         "safety": 0,
         "timing": 1
       },
-      "group": "documented",
+      "kind": "documented",
       "n_violations": 3,
       "pairs_explored": 9,
       "refines": false,
@@ -449,7 +1167,7 @@
         "safety": 0,
         "timing": 1
       },
-      "group": "documented",
+      "kind": "documented",
       "n_violations": 1,
       "pairs_explored": 9,
       "refines": false,
@@ -475,7 +1193,7 @@
         "safety": 0,
         "timing": 5
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 6,
       "pairs_explored": 9,
       "refines": false,
@@ -569,7 +1287,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 0,
       "pairs_explored": 9,
       "refines": true,
@@ -581,7 +1299,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "documented",
+      "kind": "synthetic",
       "n_violations": 0,
       "pairs_explored": 9,
       "refines": true,
@@ -593,7 +1311,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 4,
       "pairs_explored": 5,
       "refines": false,
@@ -657,7 +1375,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 3,
       "pairs_explored": 7,
       "refines": false,
@@ -707,7 +1425,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "documented",
+      "kind": "documented",
       "n_violations": 2,
       "pairs_explored": 9,
       "refines": false,
@@ -745,7 +1463,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "documented",
+      "kind": "documented",
       "n_violations": 1,
       "pairs_explored": 9,
       "refines": false,
@@ -771,7 +1489,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "documented",
+      "kind": "documented",
       "n_violations": 2,
       "pairs_explored": 9,
       "refines": false,
@@ -809,7 +1527,7 @@
         "safety": 0,
         "timing": 0
       },
-      "group": "archetype",
+      "kind": "archetype",
       "n_violations": 2,
       "pairs_explored": 8,
       "refines": false,
@@ -843,14 +1561,74 @@
     }
   },
   "provenance": {
-    "git": "330b1265122c8f3098f397b909f0f4e2b2358341",
+    "git": "abde23dcd7c0474ea7f5ca3ef4db3c57b70fcee7",
     "p4": {
-      "git": "27f4ede9b454fa280d77c615c8b7a313b1e0d718",
-      "source": "../holdspec/src (sibling checkout)",
-      "version": "unknown"
+      "commit": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "git_head": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "profiles_sha256": "8ba2c33c32aae512086e498888a2e1e827877c9d86bfa870ac8e25fa1edc36c6",
+      "source": "vendor",
+      "version": "1.0.4",
+      "version_doi": "10.5281/zenodo.23226338"
     },
-    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-16T01:45:52Z"
+    "utc": "2026-11-29T08:11:58Z"
+  },
+  "provenance_summary": {
+    "adyen_card_default": {
+      "assumed": 7,
+      "documented": 3,
+      "parameters": 10
+    },
+    "adyen_multiple_partial_captures": {
+      "assumed": 8,
+      "documented": 2,
+      "parameters": 10
+    },
+    "stripe_card_default": {
+      "assumed": 7,
+      "documented": 3,
+      "parameters": 10
+    },
+    "stripe_multicapture": {
+      "assumed": 8,
+      "documented": 2,
+      "parameters": 10
+    },
+    "stripe_overcapture": {
+      "assumed": 10,
+      "documented": 0,
+      "parameters": 10
+    }
+  },
+  "synthetic_profiles": {
+    "incremental_auth": {
+      "assumed_parameters": [],
+      "documented_parameters": [],
+      "facts": [],
+      "kind": "synthetic",
+      "profile": "incremental_auth",
+      "provider": "synthetic",
+      "rail": "incremental_auth",
+      "stats": {
+        "client_ops": 5,
+        "name": "incremental_auth",
+        "states": 9,
+        "terminal": [
+          "disputed",
+          "expired",
+          "failed",
+          "refunded",
+          "voided"
+        ],
+        "transitions": 10
+      },
+      "values": {
+        "max_captures": 2,
+        "over_capture_pct": 0.0,
+        "validity_days": 7.0,
+        "void_after_partial": true
+      }
+    }
   }
 }

@@ -1,0 +1,35 @@
+{
+  "members": [
+    "corpus_table.tex",
+    "fig1_refinement.pdf",
+    "fig2_shrinking.pdf",
+    "fig3_timing.pdf",
+    "fig4_disagreement.pdf",
+    "fig5_margins.pdf",
+    "per_machine_table.tex",
+    "provenance_table.tex",
+    "railsem.tex",
+    "renaming_table.tex",
+    "sources_table.tex",
+    "synth_table.tex"
+  ],
+  "pages": 8,
+  "log_counts": {
+    "overfull hbox": 0,
+    "overfull vbox": 0,
+    "undefined citation": 0,
+    "undefined reference": 0,
+    "undefined references": 0,
+    "missing file": 0,
+    "LaTeX error": 0,
+    "TeX error": 0,
+    "balance warning": 0,
+    "rerun needed": 0,
+    "LaTeX warning": 0,
+    "underfull hbox": 0,
+    "underfull vbox": 2
+  },
+  "failures": [],
+  "abstract_chars": 1861,
+  "abstract_ascii": true
+}

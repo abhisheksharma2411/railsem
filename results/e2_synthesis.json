@@ -1,6 +1,35 @@
 {
   "config": {
-    "orders_tried": 24,
+    "documented": [
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "stripe_card_default",
+      "stripe_multicapture",
+      "stripe_overcapture"
+    ],
+    "everything": [
+      "ach",
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "bnpl",
+      "card",
+      "incremental_auth",
+      "instant",
+      "sepa",
+      "stripe_card_default",
+      "stripe_multicapture",
+      "stripe_overcapture",
+      "wallet"
+    ],
+    "holdspec_derived": [
+      "adyen_card_default",
+      "adyen_multiple_partial_captures",
+      "incremental_auth",
+      "stripe_card_default",
+      "stripe_multicapture",
+      "stripe_overcapture"
+    ],
+    "orders_tried": 720,
     "rails": [
       "ach",
       "bnpl",
@@ -19,6 +48,8 @@
       "refund",
       "void"
     ],
+    "n_documented": 5,
+    "n_everything": 12,
     "surviving_over_archetypes": [
       "authorize",
       "capture"
@@ -32,19 +63,46 @@
     "surviving_over_everything": [
       "authorize",
       "capture"
+    ],
+    "surviving_over_holdspec_derived": [
+      "authorize",
+      "capture",
+      "refund",
+      "void"
     ]
   },
   "onboarding": {
     "blame": {
       "capture_partial": {
-        "ach": 24
+        "ach": 180,
+        "instant": 180,
+        "sepa": 180,
+        "wallet": 180
       },
       "refund": {
-        "instant": 24
+        "instant": 720
       },
       "void": {
-        "ach": 24
+        "ach": 240,
+        "instant": 240,
+        "sepa": 240
       }
+    },
+    "causes": {
+      "capture_partial": [
+        "ach",
+        "instant",
+        "sepa",
+        "wallet"
+      ],
+      "refund": [
+        "instant"
+      ],
+      "void": [
+        "ach",
+        "instant",
+        "sepa"
+      ]
     },
     "example_curve": {
       "curve": [
@@ -104,9 +162,9 @@
       ]
     },
     "sole_cause": {
-      "capture_partial": "ach",
+      "capture_partial": null,
       "refund": "instant",
-      "void": "ach"
+      "void": null
     }
   },
   "over_archetypes": {
@@ -358,15 +416,80 @@
       }
     ]
   },
-  "provenance": {
-    "git": "330b1265122c8f3098f397b909f0f4e2b2358341",
-    "p4": {
-      "git": "27f4ede9b454fa280d77c615c8b7a313b1e0d718",
-      "source": "../holdspec/src (sibling checkout)",
-      "version": "unknown"
+  "over_holdspec_derived": {
+    "client_ops_offered": [
+      "authorize",
+      "capture",
+      "refund",
+      "void"
+    ],
+    "dropped": [
+      {
+        "from": "authorized",
+        "op": "capture_partial",
+        "rails_lacking": [
+          "stripe_card_default",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "captured"
+      },
+      {
+        "from": "captured",
+        "op": "void",
+        "rails_lacking": [
+          "stripe_card_default",
+          "stripe_multicapture",
+          "stripe_overcapture",
+          "adyen_card_default"
+        ],
+        "to": "voided"
+      }
+    ],
+    "failures": {},
+    "interface": {
+      "client_ops": 4,
+      "name": "synthesised",
+      "states": 9,
+      "terminal": [
+        "disputed",
+        "expired",
+        "failed",
+        "refunded",
+        "voided"
+      ],
+      "transitions": 8
     },
-    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "n_dropped": 2,
+    "n_widened": 2,
+    "verified": true,
+    "widened": [
+      {
+        "from": "authorized",
+        "now": "[7,10]d",
+        "op": "expire",
+        "was": "[7,7]d"
+      },
+      {
+        "from": "captured",
+        "now": "[1,2]d",
+        "op": "settle",
+        "was": "[0,2]d"
+      }
+    ]
+  },
+  "provenance": {
+    "git": "abde23dcd7c0474ea7f5ca3ef4db3c57b70fcee7",
+    "p4": {
+      "commit": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "git_head": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "profiles_sha256": "8ba2c33c32aae512086e498888a2e1e827877c9d86bfa870ac8e25fa1edc36c6",
+      "source": "vendor",
+      "version": "1.0.4",
+      "version_doi": "10.5281/zenodo.23226338"
+    },
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-16T01:45:52Z"
+    "utc": "2026-11-29T08:11:59Z"
   }
 }

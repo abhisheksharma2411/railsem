@@ -4,6 +4,9 @@ The Interface Is a Card Interface: Refinement-Checked Semantics for Payment-Rail
 AUTHORS
 Abhishek Sharma
 
+ABSTRACT
+(paste paper/arxiv_abstract.txt; generated from the paper by scripts/make_arxiv.py)
+
 PRIMARY CLASS
 cs.DC
 
@@ -11,16 +14,22 @@ CROSS-LIST
 cs.SE, cs.LO
 
 COMMENTS
-5 pages, 4 figures, 4 tables. Artifact (timed transition model, refinement
-checker, interface synthesis, rail profiles, all raw results) archived at
-DOI 10.5281/zenodo.PLACEHOLDER; `make reproduce` rebuilds every figure and
-table from the raw results.
+8 pages, 5 figures, 6 tables. Code, machines, provenance records and all results: https://github.com/abhisheksharma2411/railsem (release v1.0.1)
 
-REPORT NUMBER / JOURNAL REFERENCE / MSC CLASS
-(leave blank)
+REPORT NUMBER
+(blank)
+
+JOURNAL REFERENCE
+(blank)
 
 EXTERNAL DOI
-(add the Zenodo DOI once minted)
+(blank)
 
 ACM CLASS
-D.2.4; C.2.4; F.3.1
+D.2.4; F.3.1
+
+MSC CLASS
+(blank)
+
+LICENSE
+(author's choice at submission)

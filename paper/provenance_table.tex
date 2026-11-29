@@ -1,18 +1,18 @@
 \begin{table}[t]
-\caption{Every timing parameter of the six documented configurations, marked \textbf{D} where it was read from provider documentation and A where it is assumed from the card archetype. 8 of 30 are documented. A timing result that turns on an A rests on our value, not a provider's; the ten-versus-seven authorisation failure turns on a \textbf{D}.}
+\caption{Which parameters of the five documented configurations a provider's page states (\textbf{D}) and which are assumed (A). Of the 50 parameters the machines read, 10 are documented; the instantaneous authorise, fail and void windows, not shown, are assumed for every configuration. The four windows on the right come from the card archetype. Table~\ref{tab:sources} gives the documented values, their context and their source.}
 \label{tab:provenance}
 \centering
 \scriptsize
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-profile & capture bound & validity & settlement & refund & dispute\\
+configuration & \rotatebox{90}{captures} & \rotatebox{90}{cancel after partial} & \rotatebox{90}{validity} & \rotatebox{90}{capture} & \rotatebox{90}{settle} & \rotatebox{90}{refund} & \rotatebox{90}{dispute}\\
 \midrule
-\texttt{adyen\_card\_default} & \textbf{D} & \textbf{D} & A & A & A\\
-\texttt{adyen\_multiple\_partial\_captures} & \textbf{D} & \textbf{D} & A & A & A\\
-\texttt{incremental\_auth} & A & A & A & A & A\\
-\texttt{stripe\_card\_default} & \textbf{D} & \textbf{D} & A & A & A\\
-\texttt{stripe\_multicapture} & \textbf{D} & A & A & A & A\\
-\texttt{stripe\_overcapture} & \textbf{D} & A & A & A & A\\
+\texttt{adyen\_card\_default} & \textbf{D} & \textbf{D} & \textbf{D} & A & A & A & A\\
+\texttt{adyen\_multiple\_partial\_captures} & \textbf{D} & A & \textbf{D} & A & A & A & A\\
+\texttt{stripe\_card\_default} & \textbf{D} & \textbf{D} & \textbf{D} & A & A & A & A\\
+\texttt{stripe\_multicapture} & \textbf{D} & \textbf{D} & A & A & A & A & A\\
+\texttt{stripe\_overcapture} & A & A & A & A & A & A & A\\
 \bottomrule
 \end{tabular}
 \end{table}

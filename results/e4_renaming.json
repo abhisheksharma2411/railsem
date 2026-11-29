@@ -24,15 +24,18 @@
     "safety_violations_before": 2
   },
   "provenance": {
-    "git": "330b1265122c8f3098f397b909f0f4e2b2358341",
+    "git": "abde23dcd7c0474ea7f5ca3ef4db3c57b70fcee7",
     "p4": {
-      "git": "27f4ede9b454fa280d77c615c8b7a313b1e0d718",
-      "source": "../holdspec/src (sibling checkout)",
-      "version": "unknown"
+      "commit": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "git_head": "2e864e157099a42e1acd0843625ae6f18e5dfcf4",
+      "profiles_sha256": "8ba2c33c32aae512086e498888a2e1e827877c9d86bfa870ac8e25fa1edc36c6",
+      "source": "vendor",
+      "version": "1.0.4",
+      "version_doi": "10.5281/zenodo.23226338"
     },
-    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
-    "utc": "2026-09-16T01:45:53Z"
+    "utc": "2026-11-29T08:11:59Z"
   },
   "rows": [
     {

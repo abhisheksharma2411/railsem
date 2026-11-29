@@ -2,6 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
@@ -10,7 +11,6 @@
 \usepackage{amsthm}
 \newtheorem{definition}{Definition}
 \newtheorem{proposition}{Proposition}
-\usepackage{amssymb}
 
 \begin{document}
 
@@ -24,222 +24,205 @@ Refinement-Checked Semantics for Payment-Rail Adapters}
 \maketitle
 
 \begin{abstract}
-Every payment platform puts one interface over many providers: authorise,
-capture, capture part of it, void, refund. The interface is shaped like a card
-rail, because that is the rail its authors saw first, and whether the other
-rails can honour it is discovered one integration at a time. We model rails and
-the interface as timed transition systems and check refinement mechanically.
-The corpus has twelve machines: six rail archetypes and six card
-configurations derived from documented provider profiles, each capability
-carrying the documentation URL it was read from. Two of them refine a
-card-shaped interface. One of the ten
-failures is invisible to any structural checker: a documented Adyen
-configuration is clean on shape and wrong on the clock, because its
-authorisation is valid for ten days and the interface promises seven. Because
-the windows are whole days and the documentation they come from is not, we
-measure how much each verdict rests on the transcription: seven of the eight
-timing violations survive a day of error in either direction and five survive
-three, the ten-versus-seven case among them.
-Cutting the interface down until every rail refines it leaves
-\texttt{authorize} and \texttt{capture} and nothing else: partial capture is
-lost to rails with no partial anything, void to rails that settle on
-submission, and refund to a single irrevocable rail. Across only the six
-documented card configurations, from two providers, partial capture is already
-gone. We also measure what an adapter buys by presenting a rail's native event
-under the interface's nearest word: renaming an ACH return as a dispute removes
-both structural violations and leaves sixty days of advertised window that the
-event will never use. That is the outcome to be most careful about: the
-check is satisfied and the semantics still differ.
+Payment platforms put one interface over many providers: authorise, capture,
+capture part of an authorisation, void, refund. The interface is usually shaped
+like a card rail, and whether other rails can honour it is found out one
+integration at a time. We model the interface and each rail as a transition
+system whose transitions carry day-granular windows, and check adapter
+refinement mechanically, with a counterexample trace for each failure. The
+corpus contains six rail archetypes, five configurations derived from published
+Stripe and Adyen documentation, and one synthetic incremental-authorisation
+configuration. Two of the twelve machines refine the interface: the card
+archetype and the synthetic configuration. None of the five documented provider
+configurations refines it. The 28 violations are 20 availability and 8 timing
+violations, and no safety violation. The two timing violations among the
+documented configurations both set Adyen's ten-day validity for Visa
+cardholder-initiated card-not-present authorisations against the interface's
+seven days; each has a three-day margin, so a one- or two-day transcription
+error does not remove it. One Adyen configuration is clean on shape and wrong
+only on the clock, but that rests on a cancel-after-partial-capture step that
+HoldSpec models and Adyen does not document; without it, a structural check
+rejects the configuration too. Cutting the interface down until every machine
+refines it leaves only authorise and capture over the archetypes; over the five
+documented configurations, partial capture is lost. Of the 50 parameters the
+documented machines read, 10 are stated by the provider and 40 are assumed, and
+each is marked. Renaming an ACH return as a dispute removes its safety
+violation and leaves 60 days of the dispute window unused: the check passes
+while the semantics still differ.
 \end{abstract}
 
 \begin{IEEEkeywords}
-payment systems, refinement checking, timed transition systems, interface
-design, formal methods
+payment systems, refinement checking, interface automata, timed transition
+systems, formal methods
 \end{IEEEkeywords}
 
 \section{Introduction}
 
 A platform that takes payments on more than one rail writes an adapter layer.
-Behind it are a card processor, a bank-transfer rail, a wallet, perhaps an
+Behind it sit a card processor, a bank-transfer rail, a wallet, perhaps an
 instant rail and a buy-now-pay-later provider. In front of it is one interface,
-and that interface almost always offers the same five operations: authorise,
-capture, capture partially, void, refund.
+and that interface usually offers five operations: authorise, capture, capture
+partially, void, refund.
 
-Those five are a card rail's operations. They are what a card processor does,
-and the first integration any platform writes is a card integration, so the
-interface takes that shape before anyone asks whether it fits the others.
+Those are a card rail's operations. The first integration most platforms write
+is a card integration, so the interface takes that shape before anyone asks
+whether it fits the others. Often it does not. A bank-transfer debit has no
+authorisation to hold and nothing to capture in part: it is submitted and
+settles days later. An instant rail settles on submission and cannot be
+reversed; undoing a payment means sending a new one back, with its own
+identity. A direct-debit payer has a statutory right to reverse a debit for
+eight weeks, which is neither a dispute nor a refund. The interface offers
+\texttt{refund} for all of them, and integration engineers find the
+differences one rail at a time.
 
-It mostly does not. A bank-transfer rail has no authorisation to hold and no
-partial anything: a debit is submitted and settles days later. An instant rail settles on submission and cannot be reversed. Undoing one
-means sending a separate payment back, which is a different payment with its
-own identity. A
-direct-debit rail carries a statutory reversal right the payer exercises for
-eight weeks, which is not a dispute and is not a refund. The interface offers
-\texttt{refund} for all of them, and what happens next is an integration
-engineer discovering it province by province.
+This paper checks that mechanically. The interface and each rail are finite
+transition systems whose transitions carry a window of whole days. Refinement
+is a search over their product, and each failure comes back as a trace. The
+contributions are these.
 
-This paper checks that mechanically. Rails and the interface are timed
-transition systems; refinement is a simulation search over their product; a
-failure comes back as a trace rather than a verdict. Three contributions.
+\textbf{A refinement relation for payment adapters} (Section~\ref{sec:model}).
+Client operations and spontaneous events, such as disputes and returns, are
+treated asymmetrically, which gives three failure kinds with different
+remedies: safety, availability and timing. Its untimed part is the alternating
+simulation of interface automata~\cite{dealfaro-ia,alur-altref}; the
+contribution is the formulation for payment adapters, not new theory.
 
-\textbf{Refinement results, not diagrams.} Twelve machines against one
-interface. Two refine it. The violations split into three kinds with three
-different fixes, and one kind has no structural fix at all.
+\textbf{A corpus with a declared taxonomy and per-parameter provenance}
+(Section~\ref{sec:corpus}). Six rail archetypes that we wrote, five card
+configurations derived from published Stripe and Adyen documentation, and one
+synthetic configuration. Each kind is declared and checked, never inferred.
+Every parameter a documented machine reads is marked as stated by the provider,
+with URL, quotation, date and transaction context, or as assumed, with the
+reason.
 
-\textbf{Timing as part of refinement.} A rail whose shape matches can still
-miss the interface's clock. Of the three machines that pass a structural check, one is wrong on timing: a
-documented Adyen configuration whose authorisation outlives the seven days the
-interface promises. A checker without a clock
-certifies it.
+\textbf{Results} (Section~\ref{sec:results}). Two of twelve machines refine the
+interface; none of the five documented configurations does. One failure is
+visible only with a clock, and we show which modelling assumption it depends
+on. For each set of machines we construct the largest interface the model
+admits, test that it is the largest, and report which machine costs which
+operation. Renaming a native event to the interface's nearest word satisfies
+the check without making the semantics agree.
 
-\textbf{What an interface can promise over a given set of rails.} Given a set
-of rails there is a largest interface, \emph{within this model}, that all of
-them refine, and it is constructible. Over six rail
-archetypes it offers \texttt{authorize} and \texttt{capture}. We also report
-which rail is responsible for each lost promise, because that is the form a
-platform team can act on: supporting an instant rail costs the refund
-operation, and no amount of adapter code recovers it.
+\section{Related work}
 
-Half the corpus is not ours. Six card configurations are derived from
-HoldSpec's provider profiles~\cite{holdspec}, whose every capability carries a
-documentation URL and the sentence it was read from. They disagree with each other. One documents a single capture per
-authorisation, another fifty-one; one a seven-day validity, another ten. No
-interface can match all of them, so the question was never whether to drop
-promises but which.
+\paragraph{Timed models and refinement} Timed automata~\cite{alur-dill} attach
+clocks and constraints to transitions; our machines are a much weaker special
+case, with one closed day interval per transition and no clocks shared across
+transitions. Forward simulations are the standard proof technique for showing
+one system implements another, including timing-based
+systems~\cite{lynch-vaandrager}. Our check computes a forward simulation over a
+finite product.
 
-\section{Background}
+\paragraph{Interfaces} Alternating refinement~\cite{alur-altref} and interface
+automata~\cite{dealfaro-ia} distinguish the moves a component controls from
+those its environment controls. A refining interface must accept at least the
+inputs and produce at most the outputs of the one it refines. Our safety and
+availability conditions are that split, with client operations as inputs to
+the rail and spontaneous events as its outputs. Timed
+interfaces~\cite{dealfaro-timed} add clocks to that theory; our timing
+condition is only interval containment on matched transitions. The largest
+interface a set of rails admits resembles a supremal controllable
+sublanguage~\cite{ramadge-wonham}. Ours is a direct pruning of one candidate
+interface, and we test its maximality rather than derive it.
 
-\subsection{Adapters are universal and unexamined}
+\paragraph{Payment protocols} Model checking has been applied to payment
+protocols, among them the Lightning Network~\cite{lightning}, using refinement
+steps and a time abstraction drawn from timed automata. Recent security
+analyses of agent payment protocols, AP2~\cite{ap2} and x402~\cite{x402},
+examine how an agent authorises a payment. Our object is different: the adapter
+between a platform and a provider, and refinement rather than security.
+Retries and idempotency, which we do not model, are being standardised for
+HTTP APIs~\cite{idempotency-key}.
 
-Multi-rail architecture is well described in engineering writing: a rail
-adapter abstracts construction, fees, confirmations and finality behind a
-single settlement interface so a new provider can be added without touching
-orchestration. The pattern is right and the descriptions are careful about what differs
-between rails: settlement timelines, failure modes, reconciliation paths. What none of them supplies is a statement of what the
-interface promises, in a form that could be checked against a provider.
-
-\subsection{Formal work nearby}
-
-Model checking has been applied to payment protocols: the security of the
-Lightning Network has been checked with state-space reduction that separates
-multi-hop verification from single-channel implementation, which is the same
-technique on a different object. Recent work analyses agent payment protocols. A systematic threat model of AP2
-catalogues 48 threats across five attack families~\cite{ap2}, and a security
-analysis of x402~\cite{x402} does the same for that protocol. Those are
-protocol-level security analyses of how an agent authorises a payment. The
-object here is the adapter between a platform and a provider, and the property
-is refinement rather than security.
-
-Work on generating payment smart contracts from process models notes that rails
-differ substantially in semantics and execution guarantees. That is the premise
-of this paper; what we add is a check.
-
-\subsection{Sibling work}
-
-HoldSpec~\cite{holdspec} models the authorisation-and-capture lifecycle and
-supplies the documented provider profiles half this corpus is built from.
-ReconStream~\cite{reconstream} treats settlement timing as a correctness
-property on the reconciliation side; the timing half of refinement here is the
-same concern at the adapter. Operation identity follows~\cite{t8}.
+\paragraph{Sibling work} HoldSpec~\cite{holdspec} models the lifecycle of a
+card authorisation hold in TLA+, parameterised by provider profiles, and
+generates a conformance suite from the model. RailSem's documented configurations
+are built from HoldSpec's provider profiles. ReconStream~\cite{reconstream}
+treats lateness as a correctness property in streaming reconciliation; the
+timing condition here is the same concern at the adapter.
 
 \section{Model}
+\label{sec:model}
 
-A rail is a timed transition system: states of a payment lifecycle, transitions
-labelled with operations, and each transition carrying a closed interval of
-days it may take. Transitions are marked client-initiated or not, and the
-distinction does real work below.
+A machine is a finite set of payment-lifecycle states, an initial state, and
+transitions labelled with operations. Each transition carries a closed interval
+of whole days it may take and is marked client-initiated or spontaneous. Every
+machine in the corpus is deterministic on labels: from each state, at most one
+transition per operation. The checker asserts this rather than assuming it.
 
-Timing is whole days. Real settlement has cut-offs, weekends and holidays; a
-day-granular interval is an over-approximation at the fast end and an
-under-approximation at the slow one. Section~\ref{sec:granularity} measures
-what that costs rather than leaving it as a caveat.
-\label{sec:model-timing}
+Whole days are a coarse clock. Real settlement has cut-offs, weekends and
+holidays, so a day interval approximates it at both ends.
+Section~\ref{sec:granularity} measures how much the timing results depend on
+that.
 
 \subsection{The relation}
 
-Write $A = (S_A, s_A^0, \to_A)$ for the interface and $C = (S_C, s_C^0, \to_C)$
-for a rail, each a finite set of states, an initial state, and a transition
-relation whose elements carry an operation label and a closed interval
-$[l, h]$ of days. Write $s \xrightarrow{o,[l,h]} t$ for a transition, and
-$\rho$ for the adapter's renaming of the rail's vocabulary into the
-interface's. Let $\mathrm{cl}(s)$ be the client-initiated operations available
-in $s$ and $\mathrm{sp}(s)$ the spontaneous ones.
+Write $A$ for the interface and $C$ for a rail, $s \xrightarrow{o,I} t$ for a
+transition with operation $o$ and window $I$, and $\rho$ for the adapter's
+renaming of the rail's operations into the interface's. Let $\mathrm{cl}(s)$
+be the client operations available in $s$ and $\mathrm{sp}(s)$ the spontaneous
+ones.
 
 \begin{definition}[Adapter refinement]
 \label{def:refine}
-$C$ refines $A$ under $\rho$ if there is a relation
-$R \subseteq S_A \times S_C$ with $(s_A^0, s_C^0) \in R$ such that for every
-$(a, c) \in R$:
+$C$ refines $A$ under $\rho$ if there is a relation $R$ between the states of
+$A$ and $C$, containing the pair of initial states, such that every
+$(a, c) \in R$ satisfies:
 \begin{align}
-\forall\, c \xrightarrow{o,[l,h]} c' \text{ with } o \in \mathrm{sp}(c):\;
-  &\exists\, a \xrightarrow{\rho(o),[l',h']} a' \nonumber\\
-  &\text{with } l' \le l,\, h \le h',\, (a',c') \in R
-  \tag{S} \label{eq:safety}\\
-\forall\, o \in \mathrm{cl}(a):\;
-  &\exists\, c \xrightarrow{\rho^{-1}(o),\cdot} c'
-  \tag{A} \label{eq:avail}\\
-\forall\, c \xrightarrow{o,[l,h]} c' \text{ with } \rho(o) \in \mathrm{cl}(a):\;
-  &\exists\, a \xrightarrow{\rho(o),[l',h']} a' \nonumber\\
-  &\text{with } l' \le l,\, h \le h'
-  \tag{T} \label{eq:timing}
+&\forall\, c \xrightarrow{o,I} c' \text{ with } o \in \mathrm{sp}(c):\;
+  \exists\, a \xrightarrow{\rho(o),I'} a' \tag{S}\label{eq:safety}\\
+&\forall\, o \in \mathrm{cl}(a):\;
+  \exists\, c \xrightarrow{\rho^{-1}(o),I} c' \tag{A}\label{eq:avail}\\
+&\forall\, c \xrightarrow{o,I} c',\; a \xrightarrow{\rho(o),I'} a':\nonumber\\
+&\qquad I \subseteq I' \text{ and } (a', c') \in R \tag{T}\label{eq:timing}
 \end{align}
 \end{definition}
 
-\eqref{eq:safety} is safety, \eqref{eq:avail} availability and
-\eqref{eq:timing} timing, and the three failure kinds the checker reports are
-the three ways a pair $(a,c)$ can fail to extend $R$.
-
-Two things about \eqref{eq:safety} are worth pointing at. It quantifies only
-over spontaneous transitions, which is the correction described below. And the
-interval condition is containment rather than equality: the interface may
-promise a window wider than the rail needs, and an adapter that over-promises
-on timing is sound if imprecise.
+A rail violates \eqref{eq:safety} when it can do something on its own that the
+interface cannot name, \eqref{eq:avail} when the interface offers an operation
+the rail cannot perform, and \eqref{eq:timing} when a matched transition takes
+longer, or can happen sooner, than the interface promises. The checker reports
+each failure with the trace that reaches it.
 
 \begin{proposition}[Decidability and cost]
 \label{prop:decide}
-Whether $C$ refines $A$ under $\rho$ is decidable in time
-$O(|S_A|\cdot|S_C|\cdot d)$, where $d$ bounds the out-degree of either machine.
+For machines deterministic on labels, whether $C$ refines $A$ under $\rho$ is
+decidable in time $O(|S_A|\cdot|S_C|\cdot d)$, where $S_A$ and $S_C$ are the
+state sets and $d$ bounds the out-degree of either machine.
 \end{proposition}
 
 \begin{proof}
-The largest $R$ satisfying Definition~\ref{def:refine} is the greatest fixed
-point of a monotone operator on the finite lattice $2^{S_A \times S_C}$, so it
-exists and is computable. The implementation does not compute it by iteration:
-because both machines are deterministic on labels, with at most one
-transition per (state, operation) pair, each reachable pair has at most one
-successor per label, and a single breadth-first traversal of the product suffices, with
-each pair visited once and each of its transitions checked against the three
-conditions. The product has at most $|S_A|\cdot|S_C|$ pairs and each is
-examined in $O(d)$.
+With determinism on labels, each reachable pair has at most one successor per
+operation, and \eqref{eq:timing} forces that successor into $R$. The smallest
+candidate relation is therefore the set of pairs reachable from the initial
+pair through matched transitions, and $C$ refines $A$ if and only if every pair
+in it satisfies the three conditions. A breadth-first traversal visits each of
+the at most $|S_A|\cdot|S_C|$ pairs once and checks $O(d)$ transitions at each.
 \end{proof}
 
-Determinism on labels is a property of these machines rather than of payment
-rails in general, and a rail offering two transitions for one operation would
-need the fixed-point iteration. None of the twelve does, and the checker
-asserts it rather than assuming it.
+A rail with two transitions for one operation would need a fixed-point search
+instead. None of the twelve machines has one.
 
 \subsection{Three ways to fail}
+\label{sec:fail}
 
-\textbf{Safety.} The rail does something \emph{on its own} that the interface
-cannot name. The qualifier is load-bearing and we had it wrong at first. A
-capability the interface does not expose is not a violation: the adapter is
-the restriction, and an operation the client cannot name is one the adapter
-never invokes. A card rail that supports refunds behind an interface with no
-refund is a refund nobody can reach. Spontaneous events are the opposite. A
-dispute, a return or a reversal arrives whether anyone asked, so only those
-count. Fixing this made the synthesised interface of Section~\ref{sec:synth}
-verify, which it had not.
+\textbf{Safety} counts only spontaneous transitions. A capability the interface
+does not expose is not a violation: the adapter is the restriction, and an
+operation the client cannot name is one the adapter never invokes. A card rail
+that supports refunds behind an interface with no refund has a refund nobody
+can reach. A dispute, a return or a reversal arrives whether anyone asked, so
+only those count. Our first version counted every transition, and the interface
+synthesised in Section~\ref{sec:synth} did not verify until this was
+corrected.
 
-\textbf{Availability.} The interface offers a client operation the rail cannot
-perform in the corresponding state. Not abstraction but a promise nobody keeps.
+\textbf{Availability} fails when the interface offers a client operation that
+the rail cannot perform in the corresponding state.
 
-\textbf{Timing.} The shapes line up and the clocks do not.
+\textbf{Timing} fails when the operations line up and the windows do not.
 
-\subsection{A counterexample, in full}
+\subsection{A counterexample}
 
-The checker reports traces because an engineer told their adapter is unsound
-will want the sequence. The shortest one in the corpus, against the instant
-rail:
+The shortest counterexample in the corpus is against the instant rail:
 
 \begin{center}
 \footnotesize
@@ -255,158 +238,178 @@ interface state & rail state \\
 \multicolumn{2}{@{}l@{}}{\quad $\xrightarrow{\texttt{settle},[0,0]}$} \\
 \texttt{settled} & \texttt{settled} \\
 \midrule
-\multicolumn{2}{@{}l@{}}{\quad interface offers \texttt{refund}; rail has no
-\texttt{refund} from \texttt{settled}} \\
+\multicolumn{2}{@{}l@{}}{\quad interface offers \texttt{refund}; the rail has
+no \texttt{refund} in \texttt{settled}} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Three operations and the promise is already broken. Nothing about the trace is
-exotic: it is the ordinary path a payment takes, and the interface's fourth
-offer does not exist on the rail. An integration engineer meets this on the
-first refund request, in production, having written code against a method that
-returns an error the interface does not document.
+It is the ordinary path a payment takes. An engineer meets this on the first
+refund request, having written code against an operation the rail does not
+have.
 
-\subsection{What an honest interface can promise}
+\subsection{The largest interface a set of machines admits}
 \label{sec:synth}
 
-For a finite set of rails the largest interface all of them refine is
-constructible. A transition survives only if every rail can perform it from
-the corresponding state; a surviving transition's window widens to cover every
-rail's. The construction is checked rather than asserted: every rail is run
-against the result, which would fail if the construction were unsound.
+Given a candidate interface and a finite set of machines that share its state
+names, the construction keeps a client transition only if every machine has it
+from the same state, and gives each kept transition the smallest window
+containing every machine's. Two properties are checked, not argued. Soundness:
+every machine refines the result. Maximality: putting back any dropped client
+operation, or tightening any kept window by one day at either end, makes at
+least one machine fail.
 
-Maximality is relative to three things and the qualification is not
-decoration. It is maximal over \emph{these} rail machines, so adding a rail
-can only shrink it. It is maximal within \emph{this} vocabulary: the result is
-the largest interface expressible in the operations the abstract machine
-names, and Section~\ref{sec:renaming} exhibits a semantic difference the
-vocabulary cannot state at all, so a richer vocabulary would give a different
-and not merely larger answer. And it is maximal at \emph{this} timing
-granularity, where intervals are whole days. We therefore call it the largest
-interface admitted by this model, and not an unqualified largest honest
-interface.
+Maximality is relative to three things. The machines: adding one can only
+shrink the result. The vocabulary: the result is the largest interface
+expressible in the candidate's operations, and Section~\ref{sec:renaming}
+shows a difference those operations cannot state. And the granularity: windows
+are whole days. We therefore call it the largest interface admitted by this
+model.
 
 \section{Corpus}
+\label{sec:corpus}
 
-Six rail archetypes (card, ACH, SEPA direct debit, an instant rail, a wallet,
-and buy-now-pay-later --- written from how those classes of rail behave. They
-are ours and are described as such.
+The corpus has twelve machines of three kinds. The kind of each is declared in
+the artifact and checked against its data: a configuration counts as
+documented only if its provider is Stripe or Adyen and it carries provenance,
+and a profile that is not classified stops the run.
 
-Six card configurations derived from HoldSpec's documented profiles. Each
-capability carries a provenance record: the documentation URL, the quoted
-sentence, and the date read. Only what a profile records is used. Profiles say
-nothing about settlement or refund windows, so those transitions carry the card
-archetype's values and are marked assumed; inventing a documented-looking
-number would defeat the point of consuming documented profiles.
+\textbf{Six rail archetypes}: card, ACH, SEPA direct debit, an instant rail, a
+wallet, and buy-now-pay-later. We wrote them from how those classes of rail
+behave. They are ours, and every transition is listed in
+Table~\ref{tab:corpus}, generated from the machines the checker runs.
 
-\begin{table}[t]
-\caption{The documented configurations disagree with each other. Values are as
-published by the providers.}
-\label{tab:disagree}
-\centering
-\footnotesize
-\begin{tabular}{lrrl}
-\toprule
-configuration & captures & validity & void after partial \\
-\midrule
-stripe card default        &  1 &  7d & no \\
-stripe multicapture        & 51 &  7d & no \\
-stripe overcapture         &  1 &  7d & no \\
-adyen card default         &  1 & 10d & no \\
-adyen multiple partial     & unlimited & 10d & yes \\
-incremental auth           &  2 &  7d & yes \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{corpus_table}
+
+\textbf{Five documented configurations}, built from HoldSpec's provider
+profiles~\cite{holdspec}: Stripe's default card configuration, multicapture and
+overcapture~\cite{stripe-hold,stripe-multicapture,stripe-overcapture}, and
+Adyen's default capture and multiple partial captures~\cite{adyen-capture}.
+A profile drives three parameters of its machine: how many captures an
+authorisation permits, whether the remainder can be cancelled after a partial
+capture, and how long the authorisation is valid. Every other window is the
+card archetype's.
+
+\textbf{One synthetic configuration} from HoldSpec, named
+\texttt{incremental\_auth}. Its provider field is \texttt{synthetic} and it
+has no provenance; HoldSpec uses it to exercise incremental authorisation. It is reported separately and
+is never counted as documented.
+
+\input{provenance_table}
+\input{sources_table}
+
+\paragraph{What is documented} Each parameter a documented machine reads has a
+provenance record. A documented record holds the provider's page, the verbatim
+quotation, the retrieval date and the transaction context: card scheme,
+initiation type, card presence, configuration. An assumed record says why.
+Table~\ref{tab:provenance} gives the split. Of the 50 parameters the five
+machines read, 10 are documented. Seven of the ten structural parameters are
+documented, and three of the 25 timing parameters, all of them authorisation
+validity. No provider page in the corpus states a settlement, refund or dispute
+window for these configurations, so those come from the card archetype for
+every one of them. Table~\ref{tab:sources} lists each structural and
+validity value with its context and source.
+
+Context matters because the documented values are narrower than they look.
+Stripe's seven days is its window for customer-initiated card-not-present
+payments; merchant-initiated and card-present payments have other
+windows~\cite{stripe-hold}. Adyen's ten days is Visa's validity for
+cardholder-initiated card-not-present transactions~\cite{adyen-adjust}. Adyen
+separately expires authorisations for the global card schemes after 28
+days~\cite{adyen-adjust}, which is Adyen's own limit and not a scheme's. We use each value only in the context it was stated
+for.
+
+Two cases need stating. Stripe's
+multicapture and overcapture pages state no authorisation window, so their
+seven days is inferred from Stripe's general page and marked assumed. HoldSpec
+models Adyen's multiple-partial-captures configuration with an explicit cancel
+of the remainder after a partial capture. Adyen documents that the remainder is
+not cancelled automatically, and that a captured payment can no longer be
+cancelled~\cite{adyen-capture,adyen-cancel}. We keep HoldSpec's value, so that
+the machine is the one HoldSpec checked, mark it assumed, and report the
+affected result both ways (Section~\ref{sec:clock}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig4_disagreement.pdf}
-\caption{Documented capture limits and authorisation validity across the six
-configurations. Unlimited captures are drawn beyond the largest finite value.}
+\caption{Capture limits and authorisation validity of the five documented
+configurations. Hatched bars are assumed values. The configuration with no
+stated capture limit is drawn beyond the largest finite value.}
 \label{fig:disagree}
 \end{figure}
 
-Table~\ref{tab:disagree} and Figure~\ref{fig:disagree} are worth reading before
-any accusation is levelled at an interface. These are six configurations of card acceptance from two major
-providers, and they differ on how many captures an authorisation permits, how
-long it stays valid, and whether a void is available after a partial capture.
-No single interface matches all six.
+The documented configurations disagree with each other
+(Table~\ref{tab:sources}, Figure~\ref{fig:disagree}). On documented values
+alone, one permits a single capture per authorisation, another 51, another
+states no limit, and validity is seven days at Stripe and ten at Adyen in the
+contexts above. They also differ on cancelling after a partial capture, but
+only through HoldSpec's assumed value. No single interface matches all
+five.
 
 \section{Results}
+\label{sec:results}
 
 \subsection{Refinement}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\columnwidth]{fig1_refinement.pdf}
-\caption{Violations of the card-shaped interface, by kind.}
+\includegraphics[width=0.94\columnwidth]{fig1_refinement.pdf}
+\caption{Violations of the card-shaped interface for every machine, grouped by
+kind.}
 \label{fig:refinement}
 \end{figure}
 
-Two of twelve machines refine the interface: the card archetype, and one
-synthetic profile with incremental authorisation. One of six archetypes and one
-of six documented configurations.
+\input{per_machine_table}
 
-Across the corpus there are 20 availability violations and 8 timing violations,
-and no safety violations at all. The absence of safety failures is a
-consequence of the corrected condition in Section III-A: rails do plenty the
-interface cannot name, and almost all of it is client-initiated and therefore
-unreachable. The two spontaneous events that would have counted, an ACH return and a SEPA
-reversal, are renamed by the adapter. Section~\ref{sec:renaming} examines
-that.
+Two of the twelve machines refine the interface: the card archetype and the
+synthetic \texttt{incremental\_auth} configuration. None of the five documented
+configurations refines it, and five of the six archetypes fail
+(Table~\ref{tab:per-machine}, Figure~\ref{fig:refinement}).
 
-\begin{table}[t]
-\caption{Every machine against the card-shaped interface. ``arch'' is a rail
-archetype, ``docu'' a configuration derived from documented provider profiles.
-No machine produced a safety violation, for the reason given in Section III-A.}
-\label{tab:per-machine}
-\centering
-\footnotesize
-\begin{tabular}{llrrc}
-\toprule
-machine & kind & avail. & timing & refines \\
-\midrule
-ach & arch & 3 & 1 &  \\
-adyen card default & docu & 2 & 1 &  \\
-adyen multiple partial captures & docu & 0 & 1 &  \\
-bnpl & arch & 1 & 5 &  \\
-card & arch & 0 & 0 & \checkmark \\
-incremental auth & docu & 0 & 0 & \checkmark \\
-instant & arch & 4 & 0 &  \\
-sepa & arch & 3 & 0 &  \\
-stripe card default & docu & 2 & 0 &  \\
-stripe multicapture & docu & 1 & 0 &  \\
-stripe overcapture & docu & 2 & 0 &  \\
-wallet & arch & 2 & 0 &  \\
-\bottomrule
-\end{tabular}
-\end{table}
+There are 20 availability violations and 8 timing violations, and no safety
+violations. The archetypes account for 13 availability and 6 timing
+violations, the documented configurations for 7 and 2, and the synthetic
+configuration for none. The absence of safety violations follows from the
+definition: rails do much that the interface cannot name, but almost all of it
+is client-initiated and so unreachable. The two spontaneous events that would
+count, an ACH return and a SEPA reversal, are renamed by the adapter, and
+Section~\ref{sec:renaming} examines what that hides.
 
-Table~\ref{tab:per-machine} gives the breakdown.
-The availability failures are not exotic. The interface offers partial capture
-in four archetypes that have no partial anything; it offers void after capture
-in five that settle on submission or have nothing to void; and it offers refund
-on an irrevocable rail.
+The availability failures are ordinary. The interface offers partial capture to
+archetypes that have no partial capture, void after capture to rails that have
+nothing left to void, and refund on an irrevocable rail. Among the documented
+configurations, the three single-capture ones fail on partial capture and on
+void after capture, and Stripe's multicapture on void after capture.
 
 \subsection{What a checker without a clock certifies}
+\label{sec:clock}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{fig3_timing.pdf}
-\caption{Structural violations against those only a timed check finds.}
+\includegraphics[width=0.92\columnwidth]{fig3_timing.pdf}
+\caption{For each machine that fails, the violations a structural check finds
+and those only a timed check finds.}
 \label{fig:timing}
 \end{figure}
 
-Three of twelve machines pass a structural-only check. One of those three, \texttt{adyen\_multiple\_partial\_captures}, violates the
-interface's timing. Its authorisation is documented as valid for ten days and
-the interface promises expiry at seven. A structural checker certifies it.
+Three of the twelve machines pass a check that ignores windows: the card
+archetype, the synthetic configuration, and
+\texttt{adyen\_multiple\_partial\_captures}. The last fails on timing. Its
+authorisation is valid for ten days and the interface promises expiry at seven,
+so a structural checker certifies a configuration that does not refine.
 
-Timing accounts for 8 of the 28 violations in the corpus, 28.6\%. That share is a
-property of our profiles. What is not is the existence of a documented
-configuration that is clean on shape and wrong on the clock, which is the case
-the paper is about.
+Two facts bound this result. The timing violation rests on documented values:
+it appears in both Adyen configurations, and in each the ten days is Adyen's
+stated validity for Visa cardholder-initiated card-not-present authorisations.
+The structural cleanliness does not. It depends on the cancel after partial
+capture that HoldSpec models and Adyen does not document. Without that step,
+the interface's void after capture is unavailable, the configuration has one
+availability violation, and a structural check rejects it too. Under that
+counterfactual no machine in the corpus is clean on shape and wrong only on the
+clock. The verdict, that the configuration does not refine, holds either way.
+
+Timing accounts for 8 of the 28 violations, 28.6\%. That share is a property of
+our corpus, six of whose machines are archetypes we wrote.
 
 \subsection{A day of doubt}
 \label{sec:granularity}
@@ -415,52 +418,42 @@ the paper is about.
 \centering
 \includegraphics[width=0.95\columnwidth]{fig5_margins.pdf}
 \caption{Every timing violation, by the number of days the rail's window falls
-outside the interface's. Bars past the three-day rule are violations a
-three-day misreading of the profile would not remove.}
+outside the interface's. A violation with margin $n$ survives any
+transcription error smaller than $n$ days.}
 \label{fig:margins}
 \end{figure}
 
-Section~\ref{sec:model-timing} concedes that whole-day intervals approximate
-real settlement calendars. That is the least useful form of a limitation: it
-says the numbers might be wrong without saying by how much. The corpus admits a
-measurement instead. Move every bounded rail interval by one, two and three
-days and re-run everything.
+Day intervals transcribe documentation that is not written in day intervals,
+so we measure how much the timing verdicts depend on the transcription. Every
+bounded window in the corpus is moved by one, two and three days, and
+everything is re-run. \emph{Widening} takes $[l,h]$ to $[l-\delta, h+\delta]$,
+\emph{narrowing} does the reverse, and \emph{shifting} moves a whole window
+earlier or later, which is what misreading seven as ten does. Unbounded windows
+are left alone.
 
-Four perturbations, because they model different mistakes. \emph{Widening}
-takes $[l,h]$ to $[l-\delta, h+\delta]$: the rail may be faster and slower than
-written. \emph{Narrowing} is the reverse. Neither moves a point interval, since a ten-day expiry squeezed by three days
-is still ten days. So the sweep also \emph{shifts} whole windows earlier and
-later, which is what reading ten where the profile said seven actually does. Unbounded windows are left alone: a right
-that does not expire does not expire three days sooner.
+The \emph{margin} of a timing violation is the number of days the rail's window
+falls outside the interface's. A violation with margin $n$ survives every error
+smaller than $n$ days and is removed by shifting the window $n$ days; the
+artifact tests both statements.
 
-Define the \emph{margin} of a timing violation as the number of days the rail's
-window falls outside the interface's. A violation of margin $n$ survives every
-transcription error smaller than $n$ and is removed by shifting the window
-$n$ days earlier, which the implementation states as a test rather than as a
-claim.
+Seven of the eight timing violations have a margin above one day, and five
+have a margin above three (Figure~\ref{fig:margins}). All five are in the
+buy-now-pay-later archetype. The two Adyen violations have a margin of exactly
+three days: they survive a one- or two-day error, and a three-day shift earlier
+removes them, after which \texttt{adyen\_multiple\_partial\_captures} refines.
+The one-day violation is the ACH archetype, settling in $[2,3]$ days against a
+promise of $[0,2]$, and it is exactly the kind of result a day-granular model
+should be suspected of.
 
-Seven of the eight timing violations have a margin above one day and five have
-a margin above three (Figure~\ref{fig:margins}). The paper's central case is in
-the robust group: the Adyen ten-day authorisation against a seven-day promise
-has a margin of three, and only a three-day shift removes it, at which point
-that configuration refines. The one fragile violation is the ACH archetype settling in $[2,3]$ days
-against a promise of $[0,2]$. One day out, and exactly the kind of finding a
-day-granular model should be suspected of.
-
-The sweep is sharply asymmetric. Narrowing every rail by three days removes one
-timing violation of eight and changes no machine's verdict. Widening by a
-single day creates 77 new ones and leaves nothing refining at all. The reason
-is visible in the margins of the checks that \emph{pass}: 86 of 87 have zero
-slack, meeting the interface's window exactly rather than comfortably.
-
-That last number is a fact about the corpus's construction and not a discovery,
-and it would be dishonest to present it as one. The interface is the card machine with a single window relaxed, which is the
-paper's thesis and is stated in the title, so a check the card rail satisfies
-it satisfies to the day. What
-the asymmetry does establish is the direction of the risk. An interface written
-from one rail tolerates a second rail being faster than documented and tolerates
-nothing at all about it being slower, and settlement documentation is
-overwhelmingly written as a typical case rather than a bound.
+The sweep is asymmetric. Narrowing every rail by three days removes one timing
+violation of the eight and changes no machine's verdict. Widening by a single
+day creates 77 new violations and leaves no machine refining. The cause is in
+the checks that pass: 86 of the 87 have zero slack, meeting the interface's
+window exactly. That is a consequence of how the corpus was built, not a
+finding. The interface is the card machine with one window relaxed, so every
+check the card archetype passes, it passes to the day. What the asymmetry shows
+is the direction of the risk: an interface written from one rail tolerates
+another rail being faster than written and nothing about it being slower.
 
 \subsection{What survives}
 \label{sec:results-synth}
@@ -468,205 +461,226 @@ overwhelmingly written as a typical case rather than a bound.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\columnwidth]{fig2_shrinking.pdf}
-\caption{Rails added one at a time, and the promises that survive.}
+\caption{Rail archetypes added one at a time in alphabetical order, and the
+client operations the largest admitted interface still offers. Which archetype
+removes partial capture and void depends on the order; refund is removed by the
+instant rail in every order.}
 \label{fig:shrinking}
 \end{figure}
 
-\begin{table}[t]
-\caption{Client operations an interface can honestly offer over each set. All
-three syntheses were verified: every rail refines its own result.}
-\label{tab:synth}
-\centering
-\footnotesize
-\begin{tabular}{ll}
-\toprule
-over & operations that survive \\
-\midrule
-the interface as written & authorize, capture, capture\_partial, refund, void \\
-six documented card configs & authorize, capture, refund, void \\
-six rail archetypes & authorize, capture \\
-all twelve & authorize, capture \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{synth_table}
 
-Table~\ref{tab:synth} is the constructive result. Over the six rail archetypes
-the honest interface offers two operations. Settlement widens from the promised
-two days to seven; the dispute window from 120 days to 180.
+Over the six rail archetypes, and over all twelve machines, the largest
+interface the model admits offers \texttt{authorize} and \texttt{capture}
+(Table~\ref{tab:synth}). Over the archetypes, settlement widens from the
+promised two days to seven and the dispute window from 120 days to 180.
 
-The row that should give a platform team most pause is the second. Across only the documented card configurations, one payment method from two
-providers, partial capture is already gone. Stripe's default configuration
-documents a single capture per authorisation.
+Over the five documented configurations, \texttt{authorize},
+\texttt{capture}, \texttt{refund} and \texttt{void} survive, and partial capture
+does not. That loss rests on documented values: Stripe's and Adyen's default
+configurations each document a single capture per
+authorisation~\cite{stripe-hold,adyen-capture}. Refund and void survive this
+set only because no documented configuration says anything against them, and
+the refund window is the card archetype's.
 
-Running the onboarding in 24 different orders gives the same answer about
-blame regardless of sequence. Partial capture and void are lost to the ACH
-archetype; refund is lost to the instant rail, and to nothing else. That is the
-form the result takes for a platform: supporting an irrevocable rail costs the
-refund operation across the whole interface, and no adapter recovers it,
-because there is nothing to call.
+We also add the archetypes one at a time, in all 720 orders, and record which
+machine removes each operation. Refund is removed by the instant rail in every
+order, and by nothing else. Partial capture and void have no single cause:
+partial capture goes with whichever of ACH, SEPA, the instant rail or the
+wallet arrives first, and void with whichever of ACH, SEPA or the instant rail
+does. For a platform, the first result is the actionable one: supporting an
+irrevocable rail costs the refund operation across the whole interface, and no
+adapter code recovers it.
 
 \subsection{Renaming is not refinement}
 \label{sec:renaming}
 
-\begin{table}[t]
-\caption{Two rails emit an event the interface cannot name. Presenting it as
-the nearest word removes the violation.}
-\label{tab:renaming}
-\centering
-\footnotesize
-\begin{tabular}{llrrr}
-\toprule
-rail & native event & window & as dispute & unused \\
-\midrule
-ACH  & return   & [0,60]d & [0,120]d & 60d \\
-SEPA & reversal & [0,56]d & [0,120]d & 64d \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{renaming_table}
 
 An ACH return and a SEPA direct-debit reversal both look like a dispute: money
-went back. Presenting them that way takes the corpus from two safety violations
-to none.
+goes back. Presenting them as disputes takes the corpus from two safety
+violations to none.
 
-It should not be reassuring. A return is initiated by the receiving bank inside
-sixty days; a reversal is the payer's statutory right for eight weeks; a
-dispute is the cardholder's, adjudicated by a scheme, over four months. Three
-different rights, three different counterparties, three different windows, one
-code path.
-
-Both fit comfortably inside the advertised window, with sixty and sixty-four
-days of it that the event will never use (Table~\ref{tab:renaming}). For SEPA
-the rename fires nothing at all: no safety violation, no timing violation, and
-the semantics is still wrong. That is the outcome to be most careful about,
-and it is a limit of what refinement against this interface can see, not a bug
-in the checker. The interface's vocabulary is too coarse to state the
-difference, so no check over it can find one.
+That should not be reassuring. A return is initiated by the receiving bank
+within sixty days; a reversal is the payer's right for eight weeks; a dispute
+is the cardholder's, decided under scheme rules. These are three rights with
+three counterparties and three windows, behind one code path. Both events fit
+inside the dispute window, leaving 60 and 64 days of it unused
+(Table~\ref{tab:renaming}). For SEPA the renaming triggers nothing: no safety
+violation, no timing violation, and the semantics is still different. This is
+a limit of what refinement against this interface can see, not a defect in the
+checker. The interface has no word for the difference, so no check over that
+interface can find it.
 
 \section{Discussion}
 
-\paragraph{The interface is an artifact of integration order} Five operations
-shaped like a card rail, written before the second provider existed. Nothing
-about the pattern is wrong; the omission is that nobody writes down what the
-interface promises, so nobody can check whether the next rail keeps it.
+\paragraph{The interface records integration order} Five operations shaped like
+a card rail are usually written before the second provider exists. The pattern
+is sound; what is missing is a statement of what the interface promises, so
+that the next rail can be checked against it.
 
 \paragraph{Some promises cannot be abstracted} An instant rail is irrevocable.
-An interface offering refund over it is not missing an adapter feature; it is
-offering something that does not exist. The honest options are to drop the
-promise, to segment the interface by what the rail can do, or to implement refund as a new payment in the other direction and say so.
-That is a different operation with a different identity, and the interface
-should name it differently.
+Offering refund over it is not a missing adapter feature but an operation that
+does not exist. The options are to drop the promise, to segment the interface
+by what each rail can do, or to implement refund as a new payment in the other
+direction and name it differently, since it has a different identity.
 
-\paragraph{Vocabulary bounds what checking can find} The SEPA rename passes
-every check because the interface has no word for a payer-initiated statutory
-reversal. A checker can only find disagreements its language can express, and
-enriching the interface's vocabulary is the prerequisite for finding this class
-at all.
+\paragraph{Vocabulary bounds what checking can find} The SEPA renaming passes
+every check because the interface has no word for a payer's statutory
+reversal. A checker finds only the disagreements its language can express, so
+enriching the vocabulary comes before finding this class of error.
 
 \section{Limitations}
 
-Timing is whole days, and real settlement calendars are not. Cut-offs,
-weekends and holidays are not modelled.
-Section~\ref{sec:granularity} bounds what that costs for the timing results:
-seven of eight violations survive a day of transcription error and five
-survive three. Bounding it is not removing it. A rail whose real behaviour
-straddles a weekend is mismodelled in a way no uniform perturbation
-represents.
+\paragraph{Timing} Windows are whole days, and each matched transition is
+checked on its own; there are no clocks across transitions, cut-offs, weekends
+or holidays. Section~\ref{sec:granularity} bounds the effect of transcription
+error on the timing verdicts. It does not model a rail whose behaviour
+straddles a weekend, which no uniform perturbation represents.
 
-The six archetypes are ours. They are written from published descriptions of
-how those rail classes behave, and they are not documented in the sense the
-other six are. Results resting on them inherit that, including the headline that only
+\paragraph{The archetypes are ours} They are written from how those rail
+classes behave and are not documented in the sense the five configurations
+are. Results that rest on them inherit that, including the result that only
 \texttt{authorize} and \texttt{capture} survive.
 
-The documented six cover one payment method from two providers, because that is
-what the sibling artifact supplies. They are enough to show that documented
-configurations disagree; they are not a survey.
+\paragraph{The documented configurations are narrow} They are five card
+configurations from two providers, because that is what HoldSpec supplies.
+They show that documented configurations disagree; they are not a survey. Only
+10 of the 50 parameters their machines read are documented, and none of the
+settlement, refund or dispute windows. A result that turns on an assumed
+parameter rests on our value. The two documented timing violations turn on
+documented values; the structural cleanliness of
+\texttt{adyen\_multiple\_partial\_captures} turns on an assumed one, and
+Section~\ref{sec:clock} reports both cases. Provider documentation changes; the
+quotations were retrieved on 28 November 2026 and are stored with the artifact.
 
-The profiles record capture and validity semantics and say nothing about
-settlement, refund or dispute windows, which are taken from the card archetype
-and marked as assumed. Table~\ref{tab:provenance} gives the split parameter by
-parameter: 8 of 30 timing parameters across the six documented configurations
-were read from provider documentation, and none of the three windows ever is.
-Any result turning on an assumed parameter rests on our value and not a
-provider's. The timing violation in
-\texttt{adyen\_multiple\_partial\_captures} does not: it turns on the
-documented ten-day validity, with three days of margin.
+\paragraph{One payment, no retries} Refinement here concerns one payment in
+isolation. Concurrent operations on a payment and the idempotency of
+retries~\cite{idempotency-key} are not modelled.
 
-\input{provenance_table}
-
-Refinement here is over a single payment in isolation. Concurrency between
-operations on one payment, and the idempotency of retries, are the subject
-of~\cite{t8} and are not modelled.
-
-We checked refinement, not conformance. Whether a provider's implementation
-matches its own documentation is a different question, and HoldSpec's
-conformance suite is the instrument for it.
+\paragraph{Refinement, not conformance} Whether a provider's implementation
+matches its documentation is a different question, and HoldSpec's conformance
+suite is the instrument for it.
 
 \section{Conclusion}
 
-One interface over many payment rails is the right pattern and the interface is
-usually a card interface. Checking it takes a model of each rail with a clock
-attached, and doing so finds that ten of twelve machines cannot honour what is promised. The
-twelve are six archetypes we wrote and six configurations derived from
-documented provider profiles, and the failures divide five and five. More
-than a quarter of the failures are invisible to any checker that ignores time. The constructive half is more useful than the negative one: for a given set of
-rails the largest interface admitted by this model is computable, and it names
-which rail costs which promise. Over the six rail archetypes it offers
-authorise and capture. That figure rests on machines we wrote; over the six
-documented configurations, which are one payment method from two providers,
-the surviving set is authorise, capture, refund and void.
-
-\clearpage
-\appendix
-\section{The seven machines we wrote}
-\label{app:corpus}
-
-Six archetypes and the interface, in full, in
-Table~\ref{tab:corpus}. The other six machines in the corpus are derived from
-documented provider profiles and each of their capabilities carries the URL it
-was read from, so they are checkable at the source; these seven are ours, and
-the only way to disagree with a particular interval is to see it. The table is
-generated from the machines the checker runs, not transcribed.
-
-A $\circ$ marks a spontaneous transition, one the rail performs without being
-asked. Those are the transitions the safety condition~\eqref{eq:safety}
-quantifies over, and the distinction is the correction described in
-Section~\ref{sec:model-timing}.
-
-\input{corpus_table}
+A single interface over many payment rails is the right pattern, and the
+interface is usually a card interface. Checking it needs a model of each rail
+with a clock attached. In our corpus of six rail archetypes, five
+configurations derived from published Stripe and Adyen documentation, and one
+synthetic configuration, two machines refine the interface: the card archetype
+and the synthetic configuration. None of the five documented configurations
+does. The documented timing failures rest on documented validity periods.
+Whether one of them is visible only with a clock depends on an assumed cancel
+step, and we report it both ways. The constructive result is more useful than the negative
+one. For a given set of machines, the largest interface the model admits is
+computable and tested, and it names which machine costs which operation: over
+the archetypes, only authorise and capture survive, and over the documented
+configurations partial capture is already gone.
 
 \section*{Artifact availability}
 
-Code, rail profiles, the refinement checker, the synthesis and every results
-file are at \url{https://github.com/abhisheksharma2411/railsem}. An archival DOI is forthcoming. \texttt{make reproduce} runs the whole
-pipeline from a clean checkout, fetching HoldSpec for the documented profiles.
-No number in the text is entered by hand; \texttt{scripts/verify\_claims.py}
-checks each against the results files.
+Code, machines, provenance records with verbatim quotations, the checker, the
+synthesis, every results file and the scripts that build this paper's tables
+and figures are at \url{https://github.com/abhisheksharma2411/railsem}, release
+v1.0.1. The documented configurations are built from HoldSpec v1.0.4
+(commit \texttt{2e864e1}, DOI 10.5281/zenodo.23226338), pinned by commit and
+by the hash of the one file RailSem reads. \texttt{make reproduce} rebuilds
+everything from a clean checkout, and \texttt{scripts/verify\_claims.py}
+checks every number in the text against the results files.
 
+% A little shrink between entries, so \balance can split the last page
+% without an overfull column.
+\renewcommand{\IEEEbibitemsep}{0pt plus .5pt minus .5pt}
 \begin{thebibliography}{99}
 
+\bibitem{alur-dill}
+R.~Alur and D.~L. Dill, ``A theory of timed automata,'' \emph{Theoretical
+Computer Science}, vol.~126, no.~2, pp.~183--235, 1994,
+doi:~10.1016/0304-3975(94)90010-8.
+
+\bibitem{lynch-vaandrager}
+N.~Lynch and F.~Vaandrager, ``Forward and backward simulations,''
+\emph{Information and Computation}, vol.~128, no.~1, pp.~1--25, 1996,
+doi:~10.1006/inco.1996.0060.
+
+\bibitem{alur-altref}
+R.~Alur, T.~A. Henzinger, O.~Kupferman, and M.~Y. Vardi, ``Alternating
+refinement relations,'' in \emph{CONCUR'98 Concurrency Theory}, ser. LNCS.
+Springer, 1998, pp.~163--178, doi:~10.1007/BFb0055622.
+\balance
+
+\bibitem{dealfaro-ia}
+L.~de~Alfaro and T.~A. Henzinger, ``Interface automata,'' in \emph{Proc. 8th
+European Software Engineering Conf. and 9th ACM SIGSOFT Int. Symp. Foundations
+of Software Engineering (ESEC/FSE)}, 2001, pp.~109--120,
+doi:~10.1145/503209.503226.
+
+\bibitem{dealfaro-timed}
+L.~de~Alfaro, T.~A. Henzinger, and M.~Stoelinga, ``Timed interfaces,'' in
+\emph{Embedded Software}, ser. LNCS. Springer, 2002, pp.~108--122,
+doi:~10.1007/3-540-45828-X\_9.
+
+\bibitem{ramadge-wonham}
+P.~J. Ramadge and W.~M. Wonham, ``Supervisory control of a class of discrete
+event processes,'' \emph{SIAM Journal on Control and Optimization}, vol.~25,
+no.~1, pp.~206--230, 1987, doi:~10.1137/0325013.
+
+\bibitem{lightning}
+M.~Grundmann and H.~Hartenstein, ``Model checking the security of the
+Lightning Network,'' arXiv:2505.15568, 2025.
+
+\bibitem{ap2}
+A.~Aviv, P.~A. Gandh, R.~Bitton, and A.~Shabtai, ``Beyond the mandate: A
+systematic security analysis of the Agent Payments Protocol (AP2),''
+arXiv:2608.23858, 2026.
+
+\bibitem{x402}
+S.~Ling, Y.~Huang, Y.~Du, Y.~Chen, Y.~Zhou, L.~Wu, and C.~Wang, ``Free-riding
+the agentic web: A systematic security analysis of x402 payments,''
+arXiv:2605.30998, 2026.
+
+\bibitem{idempotency-key}
+J.~Jena, S.~Dalal, and D.~Tishkin, ``The Idempotency-Key HTTP header field,''
+IETF Internet-Draft draft-ietf-httpapi-idempotency-key-header-09, work in
+progress, Nov. 2026.
+
 \bibitem{holdspec}
-A.~Sharma, ``HoldSpec: a formal lifecycle for payment authorisation holds with
-a provider conformance suite,'' software artifact, 2026,
-DOI:~10.5281/zenodo.22244465.
+A.~Sharma, ``HoldSpec: A machine-checked model and conformance suite for the
+payment authorization hold lifecycle,'' arXiv:2610.14419, 2026. Software:
+v1.0.4, doi:~10.5281/zenodo.23226338.
 
 \bibitem{reconstream}
 A.~Sharma, ``When is a reconciliation break real? A temporal correctness
-contract for streaming financial reconciliation,'' manuscript in preparation,
-2026.
+contract for streaming financial reconciliation,'' arXiv:2610.14470, 2026.
 
-\bibitem{t8}
-A.~Sharma, ``A provider-aware formal contract and conformance suite for payment
-idempotency,'' under review, 2026.
+\bibitem{stripe-hold}
+Stripe, ``Place a hold on a payment method,'' Stripe Documentation,
+\url{https://docs.stripe.com/payments/place-a-hold-on-a-payment-method},
+accessed 28 Nov. 2026.
 
-\bibitem{ap2}
-``Beyond the mandate: A systematic security analysis of the Agent Payments
-Protocol (AP2),'' arXiv:2608.23858, 2026.
+\bibitem{stripe-multicapture}
+Stripe, ``Capture a payment multiple times,'' Stripe Documentation,
+\url{https://docs.stripe.com/payments/multicapture}, accessed 28 Nov. 2026.
 
-\bibitem{x402}
-``Free-riding the agentic web: A systematic security analysis of x402
-payments,'' arXiv:2605.30998, 2026.
+\bibitem{stripe-overcapture}
+Stripe, ``Capture more than the authorized amount on a payment,'' Stripe
+Documentation, \url{https://docs.stripe.com/payments/overcapture}, accessed 28
+Nov. 2026.
+
+\bibitem{adyen-capture}
+Adyen, ``Capture,'' Adyen Docs,
+\url{https://docs.adyen.com/online-payments/capture/}, accessed 28 Nov. 2026.
+
+\bibitem{adyen-adjust}
+Adyen, ``Authorization adjustment,'' Adyen Docs,
+\url{https://docs.adyen.com/online-payments/adjust-authorisation/}, accessed 28
+Nov. 2026.
+
+\bibitem{adyen-cancel}
+Adyen, ``Cancel,'' Adyen Docs,
+\url{https://docs.adyen.com/online-payments/cancel/}, accessed 28 Nov. 2026.
 
 \end{thebibliography}
 
-\balance
 \end{document}

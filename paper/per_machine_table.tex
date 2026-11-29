@@ -1,0 +1,29 @@
+\begin{table}[t]
+\caption{Every machine against the card-shaped interface: availability and timing violations, and whether it refines. Two of twelve refine. No machine has a safety violation, for the reason given in Section~\ref{sec:fail}.}
+\label{tab:per-machine}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrc@{}}
+\toprule
+machine & avail. & timing & refines\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{rail archetypes (6)}}\\
+\texttt{ach} & 3 & 1 & \\
+\texttt{bnpl} & 1 & 5 & \\
+\texttt{card} & 0 & 0 & \checkmark\\
+\texttt{instant} & 4 & 0 & \\
+\texttt{sepa} & 3 & 0 & \\
+\texttt{wallet} & 2 & 0 & \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{documented provider configurations (5)}}\\
+\texttt{adyen\_card\_default} & 2 & 1 & \\
+\texttt{adyen\_multiple\_partial\_captures} & 0 & 1 & \\
+\texttt{stripe\_card\_default} & 2 & 0 & \\
+\texttt{stripe\_multicapture} & 1 & 0 & \\
+\texttt{stripe\_overcapture} & 2 & 0 & \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\emph{synthetic configuration (1)}}\\
+\texttt{incremental\_auth} & 0 & 0 & \checkmark\\
+\bottomrule
+\end{tabular}
+\end{table}

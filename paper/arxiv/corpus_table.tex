@@ -1,11 +1,11 @@
-\begin{table}[t]
+\begin{table*}[t]
 \caption{Every transition of the interface and the six rail archetypes.
 Windows are closed intervals of whole days; $\circ$ marks a spontaneous
 transition. Generated from the machines the checker runs.}
 \label{tab:corpus}
 \centering
 \scriptsize
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}[t]{@{}llll@{}}
 \toprule
 from & operation & to & window \\
 \midrule
@@ -40,6 +40,12 @@ from & operation & to & window \\
 \texttt{created} & \texttt{fail} & \texttt{failed} & [0,0]d $\circ$\\
 \texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
 \texttt{settled} & \texttt{return} & \texttt{returned} & [0,60]d $\circ$\\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}[t]{@{}llll@{}}
+\toprule
+from & operation & to & window \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\textbf{sepa}}\\
 \texttt{authorized} & \texttt{capture} & \texttt{captured} & [0,0]d \\
@@ -76,4 +82,4 @@ from & operation & to & window \\
 \texttt{settled} & \texttt{refund} & \texttt{refunded} & [0,1]d \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

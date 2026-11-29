@@ -1,0 +1,14 @@
+\begin{table}[t]
+\caption{Two rails emit an event the interface cannot name. Presenting it as a dispute removes the safety violation and leaves part of the dispute window that the event never uses.}
+\label{tab:renaming}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+rail & native event & window & as dispute & unused\\
+\midrule
+ACH & return & [0,60]d & [0,120]d & 60d\\
+SEPA & reversal & [0,56]d & [0,120]d & 64d\\
+\bottomrule
+\end{tabular}
+\end{table}

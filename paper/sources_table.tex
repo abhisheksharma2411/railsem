@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\caption{The structural and validity parameters of the five documented configurations, each with the transaction context it holds in and the provider page it was read from (retrieved 2026-11-28). \textbf{D}: stated by the provider; A: assumed, with the reason. The verbatim quotation behind every \textbf{D} is recorded in the artifact. A value scoped to one scheme or initiation type is not a claim about others.}
+\label{tab:sources}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcc>{\raggedright\arraybackslash}p{0.43\textwidth}l@{}}
+\toprule
+configuration & parameter & value & & context, or why assumed & source\\
+\midrule
+\texttt{adyen\_card\_default} & captures & 1 & \textbf{D} & Adyen's default capture configuration; multiple partial capture is off unless enabled by Adyen support. & \cite{adyen-capture}\\
+ & cancel after partial & no & \textbf{D} & Adyen's default capture configuration. & \cite{adyen-cancel,adyen-capture}\\
+ & validity (days) & 10 & \textbf{D} & Visa scheme validity for cardholder-initiated card-not-present transactions, standard authorisation. & \cite{adyen-adjust}\\
+\addlinespace
+\texttt{adyen\_multiple\_partial\_captures} & captures & no limit & \textbf{D} & Multiple partial captures, enabled on request by Adyen support. & \cite{adyen-capture}\\
+ & cancel after partial & yes & A & HoldSpec models an explicit cancel of the remainder after a partial capture, and RailSem consumes that model. The capture page says only that the remainder is not cancelled automatically; the cancel page says a captured payment can no longer be cancelled. The value is therefore not documented, and it is the reason this configuration has no availability violation: without it the interface's void after capture is unavailable. Its verdict is reported both ways. & \cite{adyen-cancel,adyen-capture}\\
+ & validity (days) & 10 & \textbf{D} & Visa scheme validity for cardholder-initiated card-not-present transactions, standard authorisation. & \cite{adyen-adjust}\\
+\addlinespace
+\texttt{stripe\_card\_default} & captures & 1 & \textbf{D} & Online card payments without multicapture; Stripe qualifies the rule as holding 'for most payments'. & \cite{stripe-hold}\\
+ & cancel after partial & no & \textbf{D} & Single-capture card payments. & \cite{stripe-hold}\\
+ & validity (days) & 7 & \textbf{D} & Customer-initiated, card-not-present; Visa, Mastercard, American Express and Discover. & \cite{stripe-hold}\\
+\addlinespace
+\texttt{stripe\_multicapture} & captures & 51 & \textbf{D} & Multicapture: online card payments with manual capture, on IC+ pricing; most networks restrict it to card-not-present sales of goods shipped separately. & \cite{stripe-multicapture}\\
+ & cancel after partial & no & \textbf{D} & Multicapture. & \cite{stripe-multicapture}\\
+ & validity (days) & 7 & A & This configuration's own page states no authorisation window. Seven days is the place-a-hold page's customer-initiated card-not-present window, applied here by inference. & \cite{stripe-hold}\\
+\addlinespace
+\texttt{stripe\_overcapture} & captures & 1 & A & The overcapture page states no capture count. One capture is the place-a-hold page's rule for most payments, applied here by inference. & \cite{stripe-hold}\\
+ & cancel after partial & no & A & The overcapture page does not address partial capture. That a partial capture releases the remainder is the place-a-hold page's statement, applied here by inference. & \cite{stripe-hold}\\
+ & validity (days) & 7 & A & This configuration's own page states no authorisation window. Seven days is the place-a-hold page's customer-initiated card-not-present window, applied here by inference. & \cite{stripe-hold}\\
+\bottomrule
+\end{tabular}
+\end{table*}
