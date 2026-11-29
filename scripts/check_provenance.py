@@ -14,6 +14,13 @@ The expected workflow is commit code, run experiments from the clean tree, then
 commit the results. The commit recorded in each file is then the code that
 produced it, and the results commit that follows does not change that.
 
+RailSem adds one more requirement. Its documented configurations come from
+HoldSpec's provider profiles, so every result must also name the HoldSpec it
+was computed against, and that must be the pinned one: version, commit and
+``profiles.py`` hash equal to the constants in ``src/railsem/_p4.py``, loaded
+from ``vendor/`` rather than an override. v1.0.0's results recorded
+``version: unknown`` and came from a sibling checkout between two tags.
+
 Usage:  python scripts/check_provenance.py [--quiet]
 """
 
@@ -26,6 +33,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
+sys.path.insert(0, str(ROOT / "src"))
+from railsem import _p4  # noqa: E402  (constants only; nothing is imported from HoldSpec)
+
+
+def p4_problems(name: str, payload: dict) -> list[str]:
+    """The HoldSpec a result was computed against, checked against the pin."""
+    p4 = (payload.get("provenance") or {}).get("p4")
+    if not isinstance(p4, dict):
+        return [f"{name}: records no HoldSpec provenance"]
+    want = {"version": _p4.P4_VERSION, "commit": _p4.P4_COMMIT,
+            "profiles_sha256": _p4.P4_PROFILES_SHA256, "source": "vendor"}
+    out = [f"{name}: HoldSpec {k} is {p4.get(k)!r}, pinned {v!r}"
+           for k, v in want.items() if p4.get(k) != v]
+    if p4.get("git_head") not in (None, _p4.P4_COMMIT):
+        out.append(f"{name}: HoldSpec checkout HEAD {p4['git_head']} is not the pin")
+    return out
 
 
 def provenance_of(payload) -> tuple[str, str] | None:
@@ -126,6 +149,7 @@ def main(argv: list[str]) -> int:
         if prov is None:
             problems.append(f"{f.name}: records no revision")
             continue
+        problems.extend(p4_problems(f.name, payload))
         commit, dirty = prov
         if commit == "unversioned":
             problems.append(f"{f.name}: unversioned")
@@ -146,7 +170,8 @@ def main(argv: list[str]) -> int:
         return 1
     if not quiet:
         only = next(iter(commits))
-        print(f"{len(files)} result files, one clean revision {only[:12]}")
+        print(f"{len(files)} result files, one clean revision {only[:12]}, "
+              f"HoldSpec v{_p4.P4_VERSION} at {_p4.P4_COMMIT[:12]} (pinned, hash verified)")
     return 0
 
 

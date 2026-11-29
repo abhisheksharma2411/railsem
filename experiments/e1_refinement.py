@@ -1,10 +1,17 @@
 """E1 -- does the interface everyone writes abstract the rails it claims to?
 
-Twelve machines against one interface. Six are archetypes of rail classes, ours
-and described as such. Six are card configurations derived from HoldSpec's
-documented provider profiles, each capability carrying the documentation URL it
-was read from -- those are the ones that carry evidential weight, because
-nothing about them is our reconstruction.
+Twelve machines against one interface, of three kinds:
+
+* six rail archetypes, ours and described as such;
+* five card configurations derived from published Stripe and Adyen
+  documentation, via HoldSpec's provider profiles;
+* one synthetic configuration, HoldSpec's ``incremental_auth``, which no
+  provider documents and which exists to exercise incremental authorisation.
+
+Results are reported per kind as well as overall, because they are evidence of
+different things. Version 1.0.0 counted the synthetic configuration as
+documented; it is one of the two machines that refine, so the claim that a
+documented configuration refines was false. None of the five does.
 
 Three failure kinds are counted separately because they have different fixes. A
 safety failure means the rail does something on its own the interface cannot
@@ -18,54 +25,68 @@ from __future__ import annotations
 
 from _common import write
 
-from railsem.documented import documented_machines, documented_rails, disagreements
+from railsem import provenance as prov
+from railsem.documented import (ARCHETYPE, DOCUMENTED, KINDS, SYNTHETIC,
+                                disagreements, documented_machines,
+                                holdspec_rails, synthetic_machines, validate)
 from railsem.rails import ABSTRACT, DEFAULT_RENAMING, RAILS
 from railsem.refine import AVAILABILITY, SAFETY, TIMING, check_all
 
 
 def main() -> None:
-    archetypes = check_all(ABSTRACT, RAILS, DEFAULT_RENAMING)
-    documented = check_all(ABSTRACT, documented_machines())
+    validate()
+    by_kind = {
+        ARCHETYPE: check_all(ABSTRACT, RAILS, DEFAULT_RENAMING),
+        DOCUMENTED: check_all(ABSTRACT, documented_machines()),
+        SYNTHETIC: check_all(ABSTRACT, synthetic_machines()),
+    }
+    all_results = {n: r for results in by_kind.values() for n, r in results.items()}
 
-    def summarise(results, group):
-        out = {}
+    per_machine = {}
+    for kind, results in by_kind.items():
         for name, r in results.items():
             d = r.as_dict()
-            out[name] = {"group": group, "refines": r.refines,
-                         "by_kind": d["by_kind"], "n_violations": d["n_violations"],
-                         "pairs_explored": r.pairs_explored,
-                         "violations": d["violations"]}
-        return out
+            per_machine[name] = {"kind": kind, "refines": r.refines,
+                                 "by_kind": d["by_kind"],
+                                 "n_violations": d["n_violations"],
+                                 "pairs_explored": r.pairs_explored,
+                                 "violations": d["violations"]}
 
-    per_machine = {**summarise(archetypes, "archetype"),
-                   **summarise(documented, "documented")}
-    all_results = {**archetypes, **documented}
+    def names(pred, results=all_results):
+        return sorted(n for n, r in results.items() if pred(r))
 
-    refining = [n for n, r in all_results.items() if r.refines]
-    only_timing = [n for n, r in all_results.items()
-                   if r.violations and r.kinds == [TIMING]]
-    with_timing = [n for n, r in all_results.items() if r.by_kind(TIMING)]
+    refines = lambda r: r.refines  # noqa: E731
+    fails = lambda r: not r.refines  # noqa: E731
+    totals = lambda results: {  # noqa: E731
+        k: sum(len(r.by_kind(k)) for r in results.values())
+        for k in (SAFETY, AVAILABILITY, TIMING)}
 
+    rails = holdspec_rails()
     write("e1_refinement.json", {
         "config": {"interface": ABSTRACT.stats(),
-                   "archetypes": sorted(RAILS), "documented": sorted(documented)},
-        "documented_provenance": {n: d.as_dict() for n, d in documented_rails().items()},
+                   "machines_by_kind": {k: sorted(by_kind[k]) for k in KINDS}},
+        "documented_provenance": {n: d.as_dict() for n, d in rails.items()
+                                  if d.kind == DOCUMENTED},
+        "synthetic_profiles": {n: d.as_dict() for n, d in rails.items()
+                               if d.kind == SYNTHETIC},
+        "provenance_summary": {n: prov.summary(n) for n in sorted(rails)
+                               if rails[n].kind == DOCUMENTED},
         "documented_disagreements": disagreements(),
         "per_machine": per_machine,
         "headline": {
             "machines": len(all_results),
-            "refining": sorted(refining),
-            "n_refining": len(refining),
-            "archetypes_refining": sum(1 for n, r in archetypes.items() if r.refines),
-            "archetypes": len(archetypes),
-            "documented_refining": sum(1 for n, r in documented.items() if r.refines),
-            "documented": len(documented),
-            "failing_on_timing_alone": sorted(only_timing),
-            "any_timing_failure": sorted(with_timing),
-            "totals": {
-                kind: sum(len(r.by_kind(kind)) for r in all_results.values())
-                for kind in (SAFETY, AVAILABILITY, TIMING)
-            },
+            "count_by_kind": {k: len(by_kind[k]) for k in KINDS},
+            "refining": names(refines),
+            "n_refining": len(names(refines)),
+            "refining_by_kind": {k: names(refines, by_kind[k]) for k in KINDS},
+            "failing": names(fails),
+            "n_failing": len(names(fails)),
+            "failing_by_kind": {k: names(fails, by_kind[k]) for k in KINDS},
+            "failing_on_timing_alone": names(
+                lambda r: bool(r.violations) and r.kinds == [TIMING]),
+            "any_timing_failure": names(lambda r: bool(r.by_kind(TIMING))),
+            "totals": totals(all_results),
+            "totals_by_kind": {k: totals(by_kind[k]) for k in KINDS},
         },
     })
 

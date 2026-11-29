@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pytest
 
-from railsem.documented import documented_machines, disagreements
+from railsem.documented import corpus, disagreements, documented_machines
 from railsem.lts import Interval, Machine, Transition
 from railsem.rails import ABSTRACT, DEFAULT_RENAMING, RAILS
 from railsem.refine import AVAILABILITY, SAFETY, TIMING, check, check_all
@@ -106,14 +106,14 @@ def test_synthesis_over_documented_configurations_still_loses_partial_capture():
 
 def test_the_checker_terminates_on_every_pair():
     """Finite machines and a visited set: the search cannot run away."""
-    for name, m in {**RAILS, **documented_machines()}.items():
+    for name, m in corpus().items():
         r = check(ABSTRACT, m, renaming=DEFAULT_RENAMING.get(name))
         assert r.pairs_explored <= len(ABSTRACT.states) * len(m.states), name
 
 
 def test_every_machine_is_deterministic_on_labels():
     """The property the single-pass product walk depends on."""
-    for name, m in {**RAILS, "abstract": ABSTRACT, **documented_machines()}.items():
+    for name, m in {**corpus(), "abstract": ABSTRACT}.items():
         assert m.deterministic_on_labels() == [], name
 
 

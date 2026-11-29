@@ -27,9 +27,10 @@ from __future__ import annotations
 
 from _common import write
 
-from railsem.documented import documented_machines
+from railsem.documented import corpus, machine_kinds, validate
 from railsem.perturb import excess, perturbed, slack
-from railsem.rails import ABSTRACT, DEFAULT_RENAMING, RAILS
+from railsem.documented import KINDS
+from railsem.rails import ABSTRACT, DEFAULT_RENAMING
 from railsem.refine import TIMING, check
 
 DAYS = (1, 2, 3)
@@ -64,7 +65,9 @@ def _margins(everything: dict, renamings: dict) -> tuple[list[dict], list[dict]]
 
 
 def main() -> None:
-    everything = {**RAILS, **documented_machines()}
+    validate()
+    everything = corpus()
+    kinds = machine_kinds()
     renamings = {**DEFAULT_RENAMING}
 
     base = {n: check(ABSTRACT, m, renaming=renamings.get(n))
@@ -102,10 +105,14 @@ def main() -> None:
         slack_hist[key] = slack_hist.get(key, 0) + 1
 
     write("e5_granularity.json", {
-        "config": {"machines": len(everything), "days": list(DAYS)},
+        "config": {"machines": len(everything), "days": list(DAYS),
+                   "count_by_kind": {k: sum(1 for n in everything if kinds[n] == k)
+                                     for k in KINDS}},
         "sweep": sweep,
         "violation_margins": sorted(violations, key=lambda v: -v["excess_days"]),
-        "satisfied_margins": sorted(satisfied, key=lambda s: s["slack_days"])[:40],
+        # All of them: v1.0.0 kept the first 40 of 87 under a name that did not
+        # say so, and re-deriving the zero-slack count from it gave 40, not 86.
+        "satisfied_margins": sorted(satisfied, key=lambda s: s["slack_days"]),
         "headline": {
             "base_timing_violations": base_timing,
             "base_machines_refining": len(base_refining),

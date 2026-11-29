@@ -2,30 +2,47 @@ cff-version: 1.2.0
 message: "If you use this software or its results, please cite it as below."
 title: "RailSem: Refinement-Checked Semantics for Payment-Rail Adapters"
 abstract: >-
-  Payment rails and the interface abstracting them as timed transition systems,
-  with a mechanised refinement check separating safety, availability and timing
-  failures, and a construction for the largest interface a given set of rails
-  can honestly implement.
+  Payment rails and the interface abstracting them as transition systems with
+  day-granular windows, a mechanised refinement check separating safety,
+  availability and timing failures, and a construction for the largest
+  interface a given set of machines admits. The corpus contains six rail
+  archetypes, five configurations derived from published Stripe and Adyen
+  documentation, and one synthetic incremental-authorisation configuration,
+  with per-parameter provenance marking each documented or assumed value.
 type: software
 authors:
   - family-names: Sharma
     given-names: Abhishek
     email: abhicse24@gmail.com
     orcid: "https://orcid.org/0009-0007-1103-2103"
-version: 1.0.0
-date-released: 2026-09-29
+version: "1.0.1"
+date-released: 2026-11-29
 license: MIT
 repository-code: "https://github.com/abhisheksharma2411/railsem"
 keywords:
   - payment systems
   - refinement checking
+  - interface automata
   - timed transition systems
   - formal methods
 references:
   - type: software
     title: "HoldSpec"
+    version: "1.0.4"
     authors:
       - family-names: Sharma
         given-names: Abhishek
-    doi: "10.5281/zenodo.22244465"
+    doi: "10.5281/zenodo.23226338"
+    repository-code: "https://github.com/abhisheksharma2411/holdspec"
+    commit: "2e864e157099a42e1acd0843625ae6f18e5dfcf4"
+    year: 2026
+  - type: article
+    title: "HoldSpec: A Machine-Checked Model and Conformance Suite for the Payment Authorization Hold Lifecycle"
+    authors:
+      - family-names: Sharma
+        given-names: Abhishek
+    identifiers:
+      - type: other
+        value: "arXiv:2610.14419"
+    url: "https://arxiv.org/abs/2610.14419"
     year: 2026

@@ -31,16 +31,22 @@ def load(name):
     return json.loads(p.read_text())
 
 
+KIND_ORDER = ("archetype", "documented", "synthetic")
+KIND_TITLE = {"archetype": "rail archetypes",
+              "documented": "documented provider configurations",
+              "synthetic": "synthetic configuration"}
+
+
 def fig_refinement() -> None:
     d = load("e1_refinement.json")
     if not d:
         return
     per = d["per_machine"]
-    order = ([n for n, v in per.items() if v["group"] == "archetype"]
-             + [n for n, v in per.items() if v["group"] == "documented"])
+    groups = {k: sorted(n for n, v in per.items() if v["kind"] == k) for k in KIND_ORDER}
+    order = [n for k in KIND_ORDER for n in groups[k]]
     kinds = ["safety", "availability", "timing"]
 
-    fig, ax = plt.subplots(figsize=(4.6, 3.3))
+    fig, ax = plt.subplots(figsize=(4.6, 3.6))
     bottom = [0] * len(order)
     for kind, colour in zip(kinds, (WARM, INK, SAND)):
         vals = [per[n]["by_kind"][kind] for n in order]
@@ -53,11 +59,19 @@ def fig_refinement() -> None:
     ax.set_yticks(range(len(order)))
     ax.set_yticklabels([n.replace("_", " ") for n in order], fontsize=7)
     ax.invert_yaxis()
-    ax.axhline(len(d["config"]["archetypes"]) - 0.5, color="#999", lw=0.8, ls=":")
+    xmax = max(bottom) + 0.5
+    start = 0
+    for k in KIND_ORDER:
+        n = len(groups[k])
+        if start:
+            ax.axhline(start - 0.5, color="#999", lw=0.8, ls=":")
+        ax.text(xmax, start - 0.42, f"{KIND_TITLE[k]} ({n})", fontsize=6.4,
+                color="#555", ha="right", va="bottom")
+        start += n
+    ax.set_xlim(0, xmax)
     ax.set_xlabel("violations of the card-shaped interface")
-    ax.set_title("Rail archetypes (above) and documented card\nconfigurations (below)",
-                 fontsize=9)
-    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.legend(frameon=False, fontsize=7, loc="lower center", ncol=3,
+              bbox_to_anchor=(0.5, 1.0))
     fig.savefig(HERE / "fig1_refinement.pdf")
     plt.close(fig)
     print("  fig1_refinement.pdf")
@@ -117,25 +131,44 @@ def fig_timing() -> None:
 
 
 def fig_disagreement() -> None:
+    """The five documented configurations only; an assumed value is hatched.
+
+    The synthetic profile is not a provider's configuration and cannot show
+    that providers disagree, so it is not drawn.
+    """
     d = load("e1_refinement.json")
     if not d:
         return
     prov = d["documented_provenance"]
     names = sorted(prov)
     caps = [("max_captures", "captures allowed"),
-            ("validity_days", "auth validity (days)")]
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.7))
+            ("validity_days", "authorisation validity (days)")]
+    fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.3), sharey=True)
     for ax, (field, label) in zip(axes, caps):
-        vals = [prov[n]["documented"][field] for n in names]
-        vals = [v if v >= 0 else max(x for x in vals if x >= 0) + 10 for v in vals]
-        ax.barh(range(len(names)), vals, height=0.6, color=INK)
+        raw = [prov[n]["values"][field] for n in names]
+        finite = [v for v in raw if v >= 0]
+        vals = [v if v >= 0 else max(finite) * 2 for v in raw]
+        status = [{f["parameter"]: f["status"] for f in prov[n]["facts"]}[field]
+                  for n in names]
+        for i, (v, st) in enumerate(zip(vals, status)):
+            ax.barh(i, v, height=0.6,
+                    color=INK if st == "documented" else "white",
+                    edgecolor=INK, hatch=None if st == "documented" else "////")
+            if raw[i] < 0:
+                ax.text(v, i, " no stated\n limit", va="center", fontsize=6.2)
         ax.set_yticks(range(len(names)))
         ax.set_yticklabels([n.replace("_", " ") for n in names], fontsize=6.5)
-        ax.invert_yaxis()
         ax.set_xlabel(label, fontsize=8)
+    axes[0].invert_yaxis()  # shared y: inverting both would undo it
     axes[0].set_xscale("symlog")
-    fig.suptitle("Documented card configurations do not agree with each other",
-                 fontsize=9, y=1.03)
+    axes[0].set_xlim(0, 2000)
+    fig.subplots_adjust(hspace=0.55)
+    from matplotlib.patches import Patch
+    axes[0].legend(handles=[Patch(color=INK, label="documented"),
+                            Patch(facecolor="white", edgecolor=INK, hatch="////",
+                                  label="assumed")],
+                   frameon=False, fontsize=6.5, loc="lower center", ncol=2,
+                   bbox_to_anchor=(0.5, 1.0))
     fig.savefig(HERE / "fig4_disagreement.pdf")
     plt.close(fig)
     print("  fig4_disagreement.pdf")

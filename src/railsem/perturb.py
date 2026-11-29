@@ -79,7 +79,7 @@ def slack(allowed: Interval, actual: Interval) -> int:
 
     The mirror of :func:`excess`. A satisfied check with no slack is one day of
     misreading away from being a violation, so counting these says how much the
-    clean half of the corpus depends on the transcription too.
+    checks that pass depend on the transcription too.
     """
     if excess(allowed, actual):
         return -1
