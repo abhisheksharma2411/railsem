@@ -294,7 +294,7 @@ FACTS: tuple[Fact, ...] = (
               "longer be cancelled. The value is therefore not documented, and "
               "it is the reason this configuration has no availability "
               "violation: without it the interface's void after capture is "
-              "unavailable. E3 reports the configuration's verdict both ways."),
+              "unavailable. Its verdict is reported both ways."),
     Fact("adyen_multiple_partial_captures", "validity_days", 10.0, DOCUMENTED,
          "Adyen", _ADYEN_VISA, (_A_VISA_CIT_CNP, _A_VISA_CIT_CNP_ROW, _A_PLATFORM_28),
          note="HoldSpec v1.0.4 cites a sentence for this value that states no "

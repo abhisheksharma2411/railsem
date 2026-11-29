@@ -96,7 +96,7 @@ def fig_shrinking() -> None:
     ax.set_xticklabels(steps, fontsize=6.8, rotation=30, ha="right")
     ax.set_ylabel("client operations the interface\ncan still honestly offer")
     ax.set_ylim(0, len(h["interface_operations"]) + 0.6)
-    ax.set_title("Each rail added costs a promise", fontsize=9)
+    ax.set_title("Operations left as archetypes are added", fontsize=9)
     fig.savefig(HERE / "fig2_shrinking.pdf")
     plt.close(fig)
     print("  fig2_shrinking.pdf")
